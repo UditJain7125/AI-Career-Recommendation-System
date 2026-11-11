@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeftIcon, CompassIcon } from "../components/Icons";
 import { API_BASE_URL } from "../pages/config";
 
 function Auth() {
@@ -36,82 +37,55 @@ function Auth() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // =========================================
-  // KEEP CARD IN SYNC WITH ROUTE
-  // =========================================
-
+  // Keep in sync with route
   useEffect(() => {
     setIsLogin(location.pathname === "/login");
     setError("");
   }, [location.pathname]);
 
-  // =========================================
-  // SWITCH TO LOGIN
-  // =========================================
-
   const switchToLogin = () => {
     setError("");
     setIsLogin(true);
+    navigate("/login");
   };
-
-  // =========================================
-  // SWITCH TO SIGNUP
-  // =========================================
 
   const switchToSignup = () => {
     setError("");
     setIsLogin(false);
+    navigate("/signup");
   };
 
   // =========================================
-  // SIGNUP
+  // SIGNUP HANDLER
   // =========================================
 
-  const handleSignup = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setError("");
     setLoading(true);
 
     try {
-      await axios.post(
-        `${API_BASE_URL}/signup`,
-        {
-          name,
-          email: signupEmail,
-          password: signupPassword,
-          education: education || null,
-          course: course || null,
-          graduation_year: graduationYear
-            ? Number(graduationYear)
-            : null,
-        }
-      );
+      await axios.post(`${API_BASE_URL}/signup`, {
+        name,
+        email: signupEmail,
+        password: signupPassword,
+        education: education || null,
+        course: course || null,
+        graduation_year: graduationYear ? Number(graduationYear) : null,
+      });
 
-      alert("Account created successfully!");
-
-      // Put the newly registered email into login
+      alert("Account created successfully! Please sign in with your credentials.");
       setLoginEmail(signupEmail);
       setLoginPassword("");
-
-      // Show login side
       setIsLogin(true);
-
-      // Update React Router route
       navigate("/login");
-
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(
-          err.response?.data?.detail ||
-            "Signup failed. Please try again."
+          err.response?.data?.detail || "Signup failed. Please try again."
         );
       } else {
-        setError(
-          "Something went wrong. Please try again."
-        );
+        setError("Something went wrong. Please try again.");
       }
     } finally {
       setLoading(false);
@@ -119,392 +93,257 @@ function Auth() {
   };
 
   // =========================================
-  // LOGIN
+  // LOGIN HANDLER
   // =========================================
 
-  const handleLogin = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setError("");
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        `${API_BASE_URL}/login`,
-        {
-          email: loginEmail,
-          password: loginPassword,
-        }
-      );
+      const response = await axios.post(`${API_BASE_URL}/login`, {
+        email: loginEmail,
+        password: loginPassword,
+      });
 
       const token = response.data.access_token;
-
       localStorage.setItem("token", token);
-
       navigate("/dashboard");
-
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(
-          err.response?.data?.detail ||
-            "Login failed. Please check your details."
+          err.response?.data?.detail || "Login failed. Please verify credentials."
         );
       } else {
-        setError(
-          "Something went wrong. Please try again."
-        );
+        setError("Something went wrong. Please try again.");
       }
     } finally {
       setLoading(false);
     }
   };
-
-  // =========================================
-  // UI
-  // =========================================
 
   return (
     <main className="auth-page">
-
-      {/* =========================================
-          BACK TO HOME BUTTON
-      ========================================= */}
-
-      <Link
-        to="/"
-        className="auth-home-arrow"
-        aria-label="Back to home"
-      >
-        ←
+      {/* Back to Home Button */}
+      <Link to="/" className="auth-home-arrow" aria-label="Back to home">
+        <ArrowLeftIcon size={18} />
       </Link>
-
-
-      {/* =========================================
-          FLIP CONTAINER
-      ========================================= */}
 
       <div
         className={`auth-flip-container ${
           isLogin ? "auth-flipped" : ""
         }`}
       >
-
         <div className="auth-flip-card">
-
           {/* =====================================================
               SIGNUP - FRONT
           ===================================================== */}
-
           <section className="auth-card auth-flip-front">
-
             <div className="auth-header">
+              <div className="auth-header-mark">
+                <CompassIcon size={24} />
+              </div>
+              <h1>CareerAI Platform</h1>
+              <p>Create your profile to unlock calibrated career matching.</p>
+            </div>
 
-              <h1>
-                AI Career Recommendation
-              </h1>
-
-              <p>
-                Create your profile and discover
-                suitable career opportunities.
-              </p>
-
+            {/* Segmented Switcher */}
+            <div className="auth-tab-switch">
+              <button
+                type="button"
+                className={`auth-tab-pill ${!isLogin ? "active" : ""}`}
+                onClick={switchToSignup}
+              >
+                Create Account
+              </button>
+              <button
+                type="button"
+                className={`auth-tab-pill ${isLogin ? "active" : ""}`}
+                onClick={switchToLogin}
+              >
+                Sign In
+              </button>
             </div>
 
             <div className="auth-form">
-
-              <h2>
-                Create Account
-              </h2>
-
+              <h2>Join CareerAI</h2>
               <p className="auth-subtitle">
-                Enter your details to get started.
+                Enter your academic details to get started.
               </p>
 
               <form onSubmit={handleSignup}>
-
-                {/* Full Name */}
-
                 <div className="form-group">
-
-                  <label htmlFor="signup-name">
-                    Full Name
-                  </label>
-
+                  <label htmlFor="signup-name">Full Name</label>
                   <input
                     id="signup-name"
                     type="text"
                     value={name}
-                    onChange={(e) =>
-                      setName(e.target.value)
-                    }
-                    placeholder="Enter your full name"
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Udit Jain"
                     required
                   />
-
                 </div>
 
-
-                {/* Email */}
-
                 <div className="form-group">
-
-                  <label htmlFor="signup-email">
-                    Email
-                  </label>
-
+                  <label htmlFor="signup-email">Email Address</label>
                   <input
                     id="signup-email"
                     type="email"
                     value={signupEmail}
-                    onChange={(e) =>
-                      setSignupEmail(e.target.value)
-                    }
-                    placeholder="Enter your email"
+                    onChange={(e) => setSignupEmail(e.target.value)}
+                    placeholder="name@example.com"
                     required
                   />
-
                 </div>
 
-
-                {/* Password */}
-
                 <div className="form-group">
-
-                  <label htmlFor="signup-password">
-                    Password
-                  </label>
-
+                  <label htmlFor="signup-password">Password</label>
                   <input
                     id="signup-password"
                     type="password"
                     value={signupPassword}
-                    onChange={(e) =>
-                      setSignupPassword(e.target.value)
-                    }
-                    placeholder="Create a password"
+                    onChange={(e) => setSignupPassword(e.target.value)}
+                    placeholder="Minimum 8 characters"
                     required
                   />
-
                 </div>
 
+                <div className="form-row-2">
+                  <div className="form-group">
+                    <label htmlFor="signup-education">Education</label>
+                    <input
+                      id="signup-education"
+                      type="text"
+                      value={education}
+                      onChange={(e) => setEducation(e.target.value)}
+                      placeholder="e.g. Bachelor's"
+                    />
+                  </div>
 
-                {/* Education */}
-
-                <div className="form-group">
-
-                  <label htmlFor="signup-education">
-                    Education Level
-                  </label>
-
-                  <input
-                    id="signup-education"
-                    type="text"
-                    value={education}
-                    onChange={(e) =>
-                      setEducation(e.target.value)
-                    }
-                    placeholder="e.g. Bachelor's"
-                  />
-
+                  <div className="form-group">
+                    <label htmlFor="signup-year">Grad Year</label>
+                    <input
+                      id="signup-year"
+                      type="number"
+                      value={graduationYear}
+                      onChange={(e) => setGraduationYear(e.target.value)}
+                      placeholder="e.g. 2027"
+                      min="2000"
+                      max="2100"
+                    />
+                  </div>
                 </div>
 
-
-                {/* Course */}
-
                 <div className="form-group">
-
-                  <label htmlFor="signup-course">
-                    Course / Branch
-                  </label>
-
+                  <label htmlFor="signup-course">Major / Course of Study</label>
                   <input
                     id="signup-course"
                     type="text"
                     value={course}
-                    onChange={(e) =>
-                      setCourse(e.target.value)
-                    }
-                    placeholder="e.g. Computer Science"
+                    onChange={(e) => setCourse(e.target.value)}
+                    placeholder="e.g. Computer Science & AI"
                   />
-
                 </div>
 
-
-                {/* Graduation Year */}
-
-                <div className="form-group">
-
-                  <label htmlFor="signup-year">
-                    Graduation Year
-                  </label>
-
-                  <input
-                    id="signup-year"
-                    type="number"
-                    value={graduationYear}
-                    onChange={(e) =>
-                      setGraduationYear(e.target.value)
-                    }
-                    placeholder="e.g. 2027"
-                    min="2000"
-                    max="2100"
-                  />
-
-                </div>
-
-
-                {/* Error */}
-
-                {error && (
-                  <div className="error-message">
-                    {error}
-                  </div>
-                )}
-
-
-                {/* Signup Button */}
+                {error && <div className="error-message">{error}</div>}
 
                 <button
                   type="submit"
                   className="auth-button"
                   disabled={loading}
                 >
-                  {loading
-                    ? "Creating Account..."
-                    : "Create Account"}
+                  {loading ? "Generating Account..." : "Create Account"}
                 </button>
-
               </form>
 
-
-              {/* Switch to Login */}
-
               <p className="auth-footer">
-
-                Already have an account?{" "}
-
+                Already registered?{" "}
                 <button
                   type="button"
                   className="auth-switch-button"
                   onClick={switchToLogin}
                 >
-                  Login
+                  Sign in instead
                 </button>
-
               </p>
-
             </div>
-
           </section>
-
 
           {/* =====================================================
               LOGIN - BACK
           ===================================================== */}
-
           <section className="auth-card auth-flip-back">
-
             <div className="auth-header">
+              <div className="auth-header-mark">
+                <CompassIcon size={24} />
+              </div>
+              <h1>Welcome Back</h1>
+              <p>Sign in to access your recommendations and roadmap.</p>
+            </div>
 
-              <h1>
-                AI Career Recommendation
-              </h1>
-
-              <p>
-                Find careers that match your skills,
-                abilities, and interests.
-              </p>
-
+            {/* Segmented Switcher */}
+            <div className="auth-tab-switch">
+              <button
+                type="button"
+                className={`auth-tab-pill ${!isLogin ? "active" : ""}`}
+                onClick={switchToSignup}
+              >
+                Create Account
+              </button>
+              <button
+                type="button"
+                className={`auth-tab-pill ${isLogin ? "active" : ""}`}
+                onClick={switchToLogin}
+              >
+                Sign In
+              </button>
             </div>
 
             <div className="auth-form">
-
-              <h2>
-                Welcome Back
-              </h2>
-
+              <h2>Account Sign In</h2>
               <p className="auth-subtitle">
-                Login to continue your career journey.
+                Access your career intelligence dashboard.
               </p>
 
               <form onSubmit={handleLogin}>
-
-                {/* Email */}
-
                 <div className="form-group">
-
-                  <label htmlFor="login-email">
-                    Email
-                  </label>
-
+                  <label htmlFor="login-email">Email Address</label>
                   <input
                     id="login-email"
                     type="email"
                     value={loginEmail}
-                    onChange={(e) =>
-                      setLoginEmail(e.target.value)
-                    }
-                    placeholder="Enter your email"
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="name@example.com"
                     required
                   />
-
                 </div>
 
-
-                {/* Password */}
-
                 <div className="form-group">
-
-                  <label htmlFor="login-password">
-                    Password
-                  </label>
-
+                  <label htmlFor="login-password">Password</label>
                   <input
                     id="login-password"
                     type="password"
                     value={loginPassword}
-                    onChange={(e) =>
-                      setLoginPassword(e.target.value)
-                    }
-                    placeholder="Enter your password"
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Your password"
                     required
                   />
-
                 </div>
 
-
-                {/* Error */}
-
-                {error && (
-                  <div className="error-message">
-                    {error}
-                  </div>
-                )}
-
-
-                {/* Login Button */}
+                {error && <div className="error-message">{error}</div>}
 
                 <button
                   type="submit"
                   className="auth-button"
                   disabled={loading}
                 >
-                  {loading
-                    ? "Logging in..."
-                    : "Login"}
+                  {loading ? "Authenticating..." : "Sign In to Dashboard"}
                 </button>
-
               </form>
 
-
-              {/* Switch to Signup */}
-
               <p className="auth-footer">
-
-                Don't have an account?{" "}
-
+                New to CareerAI?{" "}
                 <button
                   type="button"
                   className="auth-switch-button"
@@ -512,17 +351,11 @@ function Auth() {
                 >
                   Create an account
                 </button>
-
               </p>
-
             </div>
-
           </section>
-
         </div>
-
       </div>
-
     </main>
   );
 }

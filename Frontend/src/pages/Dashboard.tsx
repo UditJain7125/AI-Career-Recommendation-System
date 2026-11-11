@@ -4,6 +4,16 @@ import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
+import UserAvatar from "../components/UserAvatar";
+import {
+  CheckIcon,
+  StarIcon,
+  TargetIcon,
+  ArrowRightIcon,
+  SparklesIcon,
+  BookOpenIcon,
+  CompassIcon,
+} from "../components/Icons";
 import { API_BASE_URL } from "../pages/config";
 
 interface Profile {
@@ -38,12 +48,8 @@ interface HistoryResponse {
 function Dashboard() {
   const navigate = useNavigate();
 
-  const [profile, setProfile] =
-    useState<Profile | null>(null);
-
-  const [history, setHistory] =
-    useState<HistoryResponse | null>(null);
-
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [history, setHistory] = useState<HistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -61,27 +67,15 @@ function Dashboard() {
           Authorization: `Bearer ${token}`,
         };
 
-        const [profileResponse, historyResponse] =
-          await Promise.all([
-            axios.get(
-              `${API_BASE_URL}/profile`,
-              { headers }
-            ),
-
-            axios.get(
-              `${API_BASE_URL}/history`,
-              { headers }
-            ),
-          ]);
+        const [profileResponse, historyResponse] = await Promise.all([
+          axios.get(`${API_BASE_URL}/profile`, { headers }),
+          axios.get(`${API_BASE_URL}/history`, { headers }),
+        ]);
 
         setProfile(profileResponse.data);
         setHistory(historyResponse.data);
-
       } catch (err) {
-        console.error(
-          "Dashboard error:",
-          err
-        );
+        console.error("Dashboard error:", err);
 
         if (axios.isAxiosError(err)) {
           if (err.response?.status === 401) {
@@ -91,46 +85,30 @@ function Dashboard() {
           }
 
           setError(
-            err.response?.data?.detail ||
-              "Unable to load dashboard."
+            err.response?.data?.detail || "Unable to load dashboard."
           );
         } else {
-          setError(
-            "Something went wrong while loading the dashboard."
-          );
+          setError("Something went wrong while loading the dashboard.");
         }
-
       } finally {
         setLoading(false);
       }
     };
 
     fetchDashboardData();
-
   }, [navigate]);
 
   if (loading) {
     return (
       <div className="dashboard-layout">
         <Sidebar />
-
         <div className="dashboard-main">
           <Topbar />
-
           <main className="dashboard-content">
             <div className="dashboard-loading">
-              <div className="loading-spinner">
-                ⟳
-              </div>
-
-              <h2>
-                Loading dashboard...
-              </h2>
-
-              <p>
-                Please wait while we load your
-                career information.
-              </p>
+              <div className="loading-spinner" />
+              <h2>Loading dashboard...</h2>
+              <p>Fetching your verified recommendations and profile metrics.</p>
             </div>
           </main>
         </div>
@@ -142,23 +120,15 @@ function Dashboard() {
     return (
       <div className="dashboard-layout">
         <Sidebar />
-
         <div className="dashboard-main">
           <Topbar />
-
           <main className="dashboard-content">
             <div className="dashboard-error-card">
-              <h2>
-                Unable to load dashboard
-              </h2>
-
+              <h2>Unable to load dashboard</h2>
               <p>{error}</p>
-
               <button
                 className="dashboard-primary-button"
-                onClick={() =>
-                  window.location.reload()
-                }
+                onClick={() => window.location.reload()}
               >
                 Try Again
               </button>
@@ -169,418 +139,271 @@ function Dashboard() {
     );
   }
 
-  const totalAssessments =
-    history?.total_assessments ?? 0;
+  const totalAssessments = history?.total_assessments ?? 0;
 
   const totalRecommendations =
     history?.total_recommendations ??
     history?.history.reduce(
-      (total, assessment) =>
-        total +
-        assessment.recommendations.length,
+      (total, assessment) => total + assessment.recommendations.length,
       0
     ) ??
     0;
 
-  const latestAssessment =
-    history?.history?.[0];
-
-  const bestMatch =
-    latestAssessment?.recommendations?.[0];
+  const latestAssessment = history?.history?.[0];
+  const bestMatch = latestAssessment?.recommendations?.[0];
 
   const recentRecommendations =
-    latestAssessment?.recommendations?.slice(
-      0,
-      3
-    ) ?? [];
+    latestAssessment?.recommendations?.slice(0, 3) ?? [];
 
-  // Profile photo URL
   const profileImageUrl = profile?.profile_image
     ? `${API_BASE_URL}/${profile.profile_image}`
     : null;
 
   return (
     <div className="dashboard-layout">
-
       <Sidebar />
 
       <div className="dashboard-main">
-
         <Topbar />
 
         <main className="dashboard-content">
-
-          {/* Welcome */}
-
+          {/* Welcome Banner */}
           <section className="welcome-section">
-
-            <div>
-              <p className="welcome-label">
-                WELCOME BACK
-              </p>
+            <div className="welcome-text-content">
+              <div className="welcome-badge">
+                <span className="welcome-badge-dot" />
+                <span>OVERVIEW & INSIGHTS</span>
+              </div>
 
               <h1>
-                Hello, {profile?.name || "there"} 👋
+                Welcome back, {profile?.name ? profile.name.split(" ")[0] : "Explorer"}
               </h1>
 
               <p>
-                Continue your career journey and
-                discover opportunities that match
-                your strengths.
+                Continue building your career roadmap. Explore algorithmically
+                scored career matches curated to your cognitive strengths and
+                professional aspirations.
               </p>
             </div>
 
             <button
               className="dashboard-primary-button"
-              onClick={() =>
-                navigate("/assessment")
-              }
+              onClick={() => navigate("/assessment")}
             >
-              Take Assessment →
+              <span>Take Assessment</span>
+              <ArrowRightIcon size={16} />
             </button>
-
           </section>
 
-          {/* Statistics */}
-
+          {/* Statistics Grid */}
           <section className="stats-grid">
-
             <div className="stat-card">
-
-              <div className="stat-icon">
-                ✓
+              <div className="stat-icon-wrapper stat-icon-blue">
+                <CheckIcon size={20} />
               </div>
-
-              <div>
-                <span>
-                  Total Assessments
-                </span>
-
-                <strong>
-                  {totalAssessments}
-                </strong>
+              <div className="stat-details">
+                <span className="stat-label">Total Assessments</span>
+                <strong className="stat-value">{totalAssessments}</strong>
               </div>
-
             </div>
 
             <div className="stat-card">
-
-              <div className="stat-icon">
-                ★
+              <div className="stat-icon-wrapper stat-icon-amber">
+                <StarIcon size={20} />
               </div>
-
-              <div>
-                <span>
-                  Recommendations
-                </span>
-
-                <strong>
-                  {totalRecommendations}
-                </strong>
+              <div className="stat-details">
+                <span className="stat-label">Recommendations</span>
+                <strong className="stat-value">{totalRecommendations}</strong>
               </div>
-
             </div>
 
             <div className="stat-card">
-
-              <div className="stat-icon">
-                🎯
+              <div className="stat-icon-wrapper stat-icon-indigo">
+                <TargetIcon size={20} />
               </div>
-
-              <div>
-                <span>
-                  Best Match
-                </span>
-
-                <strong>
+              <div className="stat-details">
+                <span className="stat-label">Top Compatibility</span>
+                <strong className="stat-value">
                   {bestMatch
-                    ? `${(
-                        bestMatch
-                          .similarity_score *
-                        100
-                      ).toFixed(0)}%`
+                    ? `${(bestMatch.similarity_score * 100).toFixed(0)}%`
                     : "--"}
                 </strong>
               </div>
-
             </div>
-
           </section>
 
-          {/* Main Columns */}
-
+          {/* Main 2-Column Grid */}
           <div className="dashboard-columns">
-
-            {/* Assessment Panel */}
-
+            {/* Career Assessment Card */}
             <section className="dashboard-panel">
-
               <div className="panel-header">
                 <div>
-                  <h2>
-                    Career Assessment
-                  </h2>
-
+                  <span className="panel-kicker">ASSESSMENT ENGINE</span>
+                  <h2>Career Readiness Assessment</h2>
                   <p>
-                    Find careers that match your
-                    skills, abilities, and interests.
+                    Evaluate your skill competencies, work habits, and problem-solving
+                    orientation across 68 core dimensions.
                   </p>
                 </div>
-
-                <span className="panel-icon">
-                  🎯
-                </span>
+                <div className="panel-icon-circle">
+                  <CompassIcon size={22} />
+                </div>
               </div>
 
-              <div className="assessment-info">
-
-                <div>
-                  <strong>
-                    68
-                  </strong>
-
-                  <span>
-                    Questions
-                  </span>
+              <div className="assessment-metrics-bar">
+                <div className="metric-pill">
+                  <span className="metric-value">68</span>
+                  <span className="metric-label">Questions</span>
                 </div>
-
-                <div>
-                  <strong>
-                    5
-                  </strong>
-
-                  <span>
-                    Career Matches
-                  </span>
+                <div className="metric-pill">
+                  <span className="metric-value">5</span>
+                  <span className="metric-label">Top Matches</span>
                 </div>
-
-                <div>
-                  <strong>
-                    AI
-                  </strong>
-
-                  <span>
-                    Insights
+                <div className="metric-pill">
+                  <span className="metric-value">
+                    <SparklesIcon size={15} style={{ verticalAlign: "middle" }} />
                   </span>
+                  <span className="metric-label">AI Insights</span>
                 </div>
-
               </div>
 
               <button
                 className="dashboard-primary-button"
-                onClick={() =>
-                  navigate("/assessment")
-                }
+                onClick={() => navigate("/assessment")}
               >
-                Start Assessment →
+                <span>Start Assessment</span>
+                <ArrowRightIcon size={16} />
               </button>
-
             </section>
 
-            {/* Profile Panel */}
-
+            {/* Profile Overview Card */}
             <section className="dashboard-panel">
-
               <div className="panel-header">
-
                 <div>
-                  <h2>
-                    Your Profile
-                  </h2>
-
-                  <p>
-                    Your account information.
-                  </p>
+                  <span className="panel-kicker">VERIFIED IDENTITY</span>
+                  <h2>Student Profile</h2>
+                  <p>Your academic background and credentials.</p>
                 </div>
 
-                {/* Profile Photo */}
-                <div className="large-avatar">
-
-                  {profileImageUrl ? (
-                    <img
-                      src={profileImageUrl}
-                      alt={
-                        profile?.name ||
-                        "Profile"
-                      }
-                      className="large-avatar-image"
-                    />
-                  ) : (
-                    "👤"
-                  )}
-
+                <div className="profile-panel-avatar">
+                  <UserAvatar
+                    name={profile?.name || "User"}
+                    src={profileImageUrl}
+                    size="lg"
+                  />
                 </div>
-
               </div>
 
-              <div className="profile-details">
-
-                <div>
-                  <span>
-                    Name
-                  </span>
-
-                  <strong>
-                    {profile?.name || "--"}
-                  </strong>
+              <div className="profile-details-grid">
+                <div className="profile-field">
+                  <span className="profile-field-label">Full Name</span>
+                  <strong className="profile-field-value">{profile?.name || "--"}</strong>
                 </div>
 
-                <div>
-                  <span>
-                    Email
-                  </span>
-
-                  <strong>
-                    {profile?.email || "--"}
-                  </strong>
+                <div className="profile-field">
+                  <span className="profile-field-label">Email Address</span>
+                  <strong className="profile-field-value">{profile?.email || "--"}</strong>
                 </div>
 
-                <div>
-                  <span>
-                    Education
-                  </span>
-
-                  <strong>
-                    {profile?.education || "--"}
-                  </strong>
+                <div className="profile-field">
+                  <span className="profile-field-label">Education</span>
+                  <strong className="profile-field-value">{profile?.education || "--"}</strong>
                 </div>
 
-                <div>
-                  <span>
-                    Course / Branch
-                  </span>
-
-                  <strong>
-                    {profile?.course || "--"}
-                  </strong>
+                <div className="profile-field">
+                  <span className="profile-field-label">Course / Major</span>
+                  <strong className="profile-field-value">{profile?.course || "--"}</strong>
                 </div>
-
               </div>
 
+              <button
+                className="dashboard-secondary-button"
+                onClick={() => navigate("/profile")}
+              >
+                <span>Manage Profile Settings</span>
+                <ArrowRightIcon size={14} />
+              </button>
             </section>
-
           </div>
 
           {/* Recent Recommendations */}
-
           <section className="recent-section">
-
             <div className="section-title">
-
               <div>
-                <h2>
-                  Recent Recommendations
-                </h2>
-
-                <p>
-                  Your latest career matches.
-                </p>
+                <span className="panel-kicker">LATEST ANALYSIS</span>
+                <h2>Recent Recommendations</h2>
+                <p>The highest matching career trajectories from your last session.</p>
               </div>
 
-              {recentRecommendations.length >
-                0 && (
+              {recentRecommendations.length > 0 && (
                 <button
                   className="dashboard-secondary-button"
-                  onClick={() =>
-                    navigate("/history")
-                  }
+                  onClick={() => navigate("/history")}
                 >
-                  View History
+                  <span>View Full History</span>
+                  <ArrowRightIcon size={14} />
                 </button>
               )}
-
             </div>
 
-            {recentRecommendations.length ===
-            0 ? (
-
+            {recentRecommendations.length === 0 ? (
               <div className="empty-recommendation">
-
-                <div className="empty-icon">
-                  📋
+                <div className="empty-icon-circle">
+                  <BookOpenIcon size={28} />
                 </div>
-
-                <h3>
-                  No recommendations yet
-                </h3>
-
+                <h3>No recommendations recorded yet</h3>
                 <p>
-                  Complete your first assessment
-                  to discover suitable career paths.
+                  Complete your first structured assessment to unlock custom
+                  career projections and step-by-step roadmaps.
                 </p>
-
                 <button
                   className="dashboard-primary-button"
-                  onClick={() =>
-                    navigate("/assessment")
-                  }
+                  onClick={() => navigate("/assessment")}
                 >
-                  Take Your First Assessment →
+                  <span>Begin Initial Assessment</span>
+                  <ArrowRightIcon size={16} />
                 </button>
-
               </div>
-
             ) : (
-
               <div className="recent-recommendation-grid">
+                {recentRecommendations.map((recommendation, index) => {
+                  const percentage = recommendation.similarity_score * 100;
 
-                {recentRecommendations.map(
-                  (recommendation, index) => {
-
-                    const percentage =
-                      recommendation.similarity_score *
-                      100;
-
-                    return (
-                      <article
-                        className="recent-recommendation-card"
-                        key={
-                          recommendation.occupation_code
-                        }
-                      >
-
-                        <div className="recent-card-top">
-
-                          <div className="recent-rank">
-                            {index + 1}
-                          </div>
-
-                          <strong>
-                            {percentage.toFixed(0)}%
-                          </strong>
-
+                  return (
+                    <article
+                      className="recent-recommendation-card"
+                      key={recommendation.occupation_code}
+                    >
+                      <div className="recent-card-top">
+                        <span className="recent-rank-badge">Rank 0{index + 1}</span>
+                        <div className="recent-match-score">
+                          <strong>{percentage.toFixed(0)}%</strong>
+                          <span>match</span>
                         </div>
+                      </div>
 
-                        <h3>
-                          {recommendation.career}
-                        </h3>
+                      <h3 className="recent-career-title">{recommendation.career}</h3>
 
-                        <div className="recent-match-bar">
-                          <div
-                            style={{
-                              width: `${percentage}%`,
-                            }}
-                          />
-                        </div>
+                      <div className="recent-match-bar">
+                        <div
+                          className="recent-match-bar-fill"
+                          style={{
+                            width: `${percentage}%`,
+                          }}
+                        />
+                      </div>
 
-                        <p>
-                          {recommendation.description}
-                        </p>
-
-                      </article>
-                    );
-                  }
-                )}
-
+                      <p className="recent-career-desc">
+                        {recommendation.description}
+                      </p>
+                    </article>
+                  );
+                })}
               </div>
             )}
-
           </section>
-
         </main>
-
       </div>
-
     </div>
   );
 }

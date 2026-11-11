@@ -1,5 +1,16 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import {
+  DashboardIcon,
+  AssessmentIcon,
+  SparklesIcon,
+  HistoryIcon,
+  UserIcon,
+  LogoutIcon,
+  MenuIcon,
+  CloseIcon,
+  CompassIcon,
+} from "./Icons";
 
 function Sidebar() {
   const navigate = useNavigate();
@@ -21,15 +32,39 @@ function Sidebar() {
     navigate("/login");
   };
 
+  const navItems = [
+    {
+      to: "/dashboard",
+      label: "Dashboard",
+      icon: DashboardIcon,
+    },
+    {
+      to: "/assessment",
+      label: "Assessment",
+      icon: AssessmentIcon,
+    },
+    {
+      to: "/agent",
+      label: "AI Assistant",
+      icon: SparklesIcon,
+      badge: "AI",
+    },
+    {
+      to: "/history",
+      label: "History",
+      icon: HistoryIcon,
+    },
+  ];
+
   return (
     <>
-      {/* Mobile menu button */}
+      {/* Mobile toggle button */}
       <button
         className="mobile-menu-button"
         onClick={toggleMenu}
-        aria-label="Toggle sidebar"
+        aria-label="Toggle sidebar navigation"
       >
-        {mobileOpen ? "✕" : "☰"}
+        {mobileOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
       </button>
 
       {/* Overlay */}
@@ -37,6 +72,7 @@ function Sidebar() {
         <div
           className="sidebar-overlay"
           onClick={closeMenu}
+          aria-hidden="true"
         />
       )}
 
@@ -48,93 +84,61 @@ function Sidebar() {
       >
         {/* Logo */}
         <div className="sidebar-logo">
-          <div className="logo-icon">AI</div>
+          <div className="logo-icon">
+            <CompassIcon size={22} />
+          </div>
 
-          <div>
+          <div className="sidebar-brand-text">
             <h2>CareerAI</h2>
-            <span>Recommendation</span>
+            <span className="brand-subtext">Precision Guidance</span>
           </div>
         </div>
 
+        {/* Section Label */}
+        <div className="sidebar-section-label">Navigation</div>
+
         {/* Main Navigation */}
         <nav className="sidebar-nav">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.to;
 
-          {/* Dashboard */}
-          <Link
-            to="/dashboard"
-            className={`sidebar-link ${
-              location.pathname === "/dashboard"
-                ? "active"
-                : ""
-            }`}
-            onClick={closeMenu}
-          >
-            <span>▣</span>
-            Dashboard
-          </Link>
-
-          {/* Assessment */}
-          <Link
-            to="/assessment"
-            className={`sidebar-link ${
-              location.pathname === "/assessment"
-                ? "active"
-                : ""
-            }`}
-            onClick={closeMenu}
-          >
-            <span>✓</span>
-            Assessment
-          </Link>
-
-          {/* AI Career Assistant */}
-          <Link
-            to="/agent"
-            className={`sidebar-link ${
-              location.pathname === "/agent"
-                ? "active"
-                : ""
-            }`}
-            onClick={closeMenu}
-          >
-            <span>✦</span>
-            AI Assistant
-          </Link>
-
-          {/* History */}
-          <Link
-            to="/history"
-            className={`sidebar-link ${
-              location.pathname === "/history"
-                ? "active"
-                : ""
-            }`}
-            onClick={closeMenu}
-          >
-            <span>◷</span>
-            History
-          </Link>
-
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`sidebar-link ${isActive ? "active" : ""}`}
+                onClick={closeMenu}
+              >
+                <span className="sidebar-link-icon">
+                  <Icon size={19} />
+                </span>
+                <span className="sidebar-link-text">{item.label}</span>
+                {item.badge && (
+                  <span className="sidebar-pill-badge">{item.badge}</span>
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Bottom Navigation */}
+        {/* Bottom Section */}
         <div className="sidebar-bottom">
+          <div className="sidebar-section-label">Account</div>
 
-          {/* Profile */}
           <Link
             to="/profile"
             className={`sidebar-link ${
-              location.pathname === "/profile"
-                ? "active"
-                : ""
+              location.pathname === "/profile" ? "active" : ""
             }`}
             onClick={closeMenu}
           >
-            <span>⚙</span>
-            Profile
+            <span className="sidebar-link-icon">
+              <UserIcon size={19} />
+            </span>
+            <span className="sidebar-link-text">Profile</span>
           </Link>
 
-          {/* Logout */}
           <button
             className="sidebar-logout"
             onClick={() => {
@@ -142,10 +146,11 @@ function Sidebar() {
               handleLogout();
             }}
           >
-            <span>⇥</span>
-            Logout
+            <span className="sidebar-link-icon">
+              <LogoutIcon size={19} />
+            </span>
+            <span>Sign Out</span>
           </button>
-
         </div>
       </aside>
     </>

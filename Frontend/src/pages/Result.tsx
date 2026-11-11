@@ -3,7 +3,17 @@ import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
-
+import {
+  TargetIcon,
+  SparklesIcon,
+  CheckIcon,
+  StarIcon,
+  BookOpenIcon,
+  ArrowRightIcon,
+  ArrowLeftIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+} from "../components/Icons";
 
 /* =========================================
    TYPES
@@ -37,7 +47,6 @@ interface RecommendationResult {
   recommendations: Recommendation[];
 }
 
-
 /* =========================================
    RESULT COMPONENT
 ========================================= */
@@ -45,26 +54,18 @@ interface RecommendationResult {
 function Result() {
   const navigate = useNavigate();
 
-  const [result, setResult] =
-    useState<RecommendationResult | null>(null);
-
-  const [loading, setLoading] =
-    useState(true);
+  const [result, setResult] = useState<RecommendationResult | null>(null);
+  const [loading, setLoading] = useState(true);
 
   /* Career whose details are currently open */
-  const [expandedCareer, setExpandedCareer] =
-    useState<string | null>(null);
-
+  const [expandedCareer, setExpandedCareer] = useState<string | null>(null);
 
   /* =========================================
      LOAD RESULT FROM SESSION STORAGE
   ========================================= */
 
   useEffect(() => {
-    const savedResult =
-      sessionStorage.getItem(
-        "recommendationResult"
-      );
+    const savedResult = sessionStorage.getItem("recommendationResult");
 
     if (!savedResult) {
       navigate("/dashboard");
@@ -72,832 +73,360 @@ function Result() {
     }
 
     try {
-      const parsedResult =
-        JSON.parse(savedResult);
-
-      /* Basic validation */
+      const parsedResult = JSON.parse(savedResult);
 
       if (
         !parsedResult ||
         typeof parsedResult !== "object" ||
-        !Array.isArray(
-          parsedResult.recommendations
-        )
+        !Array.isArray(parsedResult.recommendations)
       ) {
-        throw new Error(
-          "Invalid recommendation result"
-        );
+        throw new Error("Invalid recommendation result format.");
       }
 
       setResult(parsedResult);
-
     } catch (error) {
-      console.error(
-        "Result parsing error:",
-        error
-      );
-
-      sessionStorage.removeItem(
-        "recommendationResult"
-      );
-
+      console.error("Result parsing error:", error);
+      sessionStorage.removeItem("recommendationResult");
       navigate("/dashboard");
-
     } finally {
       setLoading(false);
     }
-
   }, [navigate]);
-
 
   /* =========================================
      LOADING
   ========================================= */
 
   if (loading || !result) {
-
     return (
       <div className="dashboard-layout">
-
         <Sidebar />
-
         <div className="dashboard-main">
-
           <Topbar />
-
           <main className="result-page">
-
             <div className="result-loading">
-
-              <div className="loading-spinner">
-                ⟳
-              </div>
-
-              <h2>
-                Loading your results...
-              </h2>
-
-              <p>
-                Please wait while we prepare
-                your career recommendations.
-              </p>
-
+              <div className="loading-spinner" />
+              <h2>Synthesizing your assessment outcomes...</h2>
+              <p>Calculating vector alignments against O*NET occupational profiles.</p>
             </div>
-
           </main>
-
         </div>
-
       </div>
     );
   }
-
 
   /* =========================================
      EMPTY RESULT
   ========================================= */
 
-  if (
-    result.recommendations.length === 0
-  ) {
-
+  if (result.recommendations.length === 0) {
     return (
       <div className="dashboard-layout">
-
         <Sidebar />
-
         <div className="dashboard-main">
-
           <Topbar />
-
           <main className="result-page">
-
             <section className="result-empty">
-
-              <div className="result-empty-icon">
-                🎯
+              <div className="empty-icon-circle">
+                <TargetIcon size={32} />
               </div>
-
-              <h2>
-                No recommendations found
-              </h2>
-
+              <h2>No career trajectories identified</h2>
               <p>
-                We could not generate career
-                recommendations from this
-                assessment.
+                We could not establish sufficient similarity indices from the provided responses.
               </p>
-
               <button
                 className="dashboard-primary-button"
-                onClick={() =>
-                  navigate("/assessment")
-                }
+                onClick={() => navigate("/assessment")}
               >
-                Take Assessment Again →
+                <span>Re-take Assessment</span>
+                <ArrowRightIcon size={16} />
               </button>
-
             </section>
-
           </main>
-
         </div>
-
       </div>
     );
   }
 
-
-  /* =========================================
-     PAGE
-  ========================================= */
-
   return (
     <div className="dashboard-layout">
-
       <Sidebar />
 
       <div className="dashboard-main">
-
         <Topbar />
 
         <main className="result-page">
-
-
-          {/* =================================
-              RESULT HERO
-          ================================= */}
-
+          {/* RESULT HERO */}
           <section className="result-hero">
-
             <div>
-
-              <p className="welcome-label">
-                ASSESSMENT COMPLETE
-              </p>
-
-              <h1>
-                Your Career Recommendations
-              </h1>
-
+              <div className="welcome-badge">
+                <span className="welcome-badge-dot" />
+                <span>EVALUATION COMPLETE</span>
+              </div>
+              <h1>Your Career Trajectory Matches</h1>
               <p>
-                Based on your skills, abilities,
-                and interests, here are the careers
-                that best match your profile.
+                Based on empirical distance metrics across your 68 assessment dimensions,
+                here are the top occupational pathways ranked by statistical alignment.
               </p>
-
             </div>
 
             <div className="result-hero-icon">
-              🎯
+              <TargetIcon size={28} />
             </div>
-
           </section>
 
-
-          {/* =================================
-              HOW RESULTS WERE GENERATED
-          ================================= */}
-
+          {/* METHODOLOGY CARD */}
           <section className="result-method-card">
-
             <div className="result-method-header">
-
               <div className="result-method-icon">
-                ✨
+                <SparklesIcon size={18} />
               </div>
-
               <div>
-
-                <p>
-                  HOW YOUR RESULTS WERE GENERATED
-                </p>
-
-                <h2>
-                  Personalized Career Matching
-                </h2>
-
+                <p>ANALYTICAL FRAMEWORK</p>
+                <h2>Vector Proximity & O*NET Benchmarking</h2>
               </div>
-
             </div>
 
             <p className="result-method-description">
-              Your responses were analyzed across
-              your skills, abilities, and interests.
-              Your profile was compared with career
-              profiles from the O*NET dataset to find
-              the careers that best match your profile.
+              Your multidimensional vector was scored against verified career
+              distributions using cosine similarity algorithms, augmented by LLM
+              qualitative rationale generation.
             </p>
 
             <div className="result-method-stats">
-
               <div>
-
-                <strong>
-                  68
-                </strong>
-
-                <span>
-                  Questions Analyzed
-                </span>
-
+                <strong>68</strong>
+                <span>Scored Dimensions</span>
               </div>
-
               <div>
-
-                <strong>
-                  1,016
-                </strong>
-
-                <span>
-                  Career Profiles Compared
-                </span>
-
+                <strong>1,016</strong>
+                <span>Reference Occupations</span>
               </div>
-
               <div>
-
-                <strong>
-                  {result.recommendations.length}
-                </strong>
-
-                <span>
-                  Career Matches
-                </span>
-
+                <strong>{result.recommendations.length}</strong>
+                <span>Optimized Matches</span>
               </div>
-
             </div>
-
           </section>
 
-
-          {/* =================================
-              RECOMMENDATIONS
-          ================================= */}
-
+          {/* RECOMMENDATIONS LIST */}
           <div className="results-list">
+            {result.recommendations.map((recommendation, index) => {
+              const rank = recommendation.rank || index + 1;
+              const isTop = rank === 1;
+              const matchPercentage = recommendation.similarity_score * 100;
+              const isExpanded =
+                expandedCareer === recommendation.occupation_code;
 
-            {result.recommendations.map(
-              (
-                recommendation,
-                index
-              ) => {
+              const aiExplanation = recommendation.ai_explanation;
+              const whySuitable = aiExplanation?.why_suitable || [];
+              const importantSkills = aiExplanation?.important_skills || [];
+              const skillsToImprove = aiExplanation?.skills_to_improve || [];
+              const learningRoadmap = aiExplanation?.learning_roadmap || [];
 
-                /* =========================
-                   SAFE RANK
-                ========================= */
-
-                const rank =
-                  recommendation.rank ||
-                  index + 1;
-
-
-                /* =========================
-                   SAFE MATCH PERCENTAGE
-                ========================= */
-
-                const rawPercentage =
-                  Number(
-                    recommendation.similarity_score
-                  ) * 100;
-
-                const matchPercentage =
-                  Math.min(
-                    100,
-                    Math.max(
-                      0,
-                      Number.isFinite(
-                        rawPercentage
-                      )
-                        ? rawPercentage
-                        : 0
-                    )
-                  );
-
-
-                /* =========================
-                   TOP CAREER
-                ========================= */
-
-                const isTop =
-                  rank === 1;
-
-
-                /* =========================
-                   CHECK DETAILS STATE
-                ========================= */
-
-                const isExpanded =
-                  expandedCareer ===
-                  recommendation.occupation_code;
-
-
-                /* =========================
-                   SAFE AI DATA
-                ========================= */
-
-                const ai =
-                  recommendation.ai_explanation
-                    || {};
-
-
-                const whySuitable =
-                  Array.isArray(
-                    ai.why_suitable
-                  )
-                    ? ai.why_suitable
-                    : [];
-
-
-                const importantSkills =
-                  Array.isArray(
-                    ai.important_skills
-                  )
-                    ? ai.important_skills
-                    : [];
-
-
-                const skillsToImprove =
-                  Array.isArray(
-                    ai.skills_to_improve
-                  )
-                    ? ai.skills_to_improve
-                    : [];
-
-
-                const learningRoadmap =
-                  Array.isArray(
-                    ai.learning_roadmap
-                  )
-                    ? ai.learning_roadmap
-                    : [];
-
-
-                return (
-
-                  <article
-                    className={`career-result-card ${
-                      isTop
-                        ? "top-career"
-                        : ""
-                    }`}
-                    key={
-                      recommendation.occupation_code ||
-                      `${recommendation.career}-${index}`
-                    }
-                  >
-
-
-                    {/* =======================
-                        CAREER HEADER
-                    ======================= */}
-
-                    <div className="career-result-header">
-
-                      <div className="career-title-area">
-
-
-                        {/* Rank */}
-
-                        <div
-                          className={`career-rank ${
-                            isTop
-                              ? "gold-rank"
-                              : ""
-                          }`}
-                        >
-
-                          {isTop
-                            ? "★"
-                            : rank}
-
-                        </div>
-
-
-                        {/* Career title */}
-
-                        <div>
-
-                          <p className="career-label">
-
-                            {isTop
-                              ? "BEST MATCH"
-                              : `RECOMMENDATION #${rank}`}
-
-                          </p>
-
-                          <h2>
-                            {recommendation.career}
-                          </h2>
-
-                        </div>
-
+              return (
+                <article
+                  className={`career-result-card ${isTop ? "top-career" : ""}`}
+                  key={recommendation.occupation_code || index}
+                >
+                  {/* CARD HEADER */}
+                  <div className="career-card-header">
+                    <div className="career-title-area">
+                      <div className={`career-rank ${isTop ? "gold-rank" : ""}`}>
+                        {isTop ? <StarIcon size={16} /> : `0${rank}`}
                       </div>
 
-
-                      {/* Match score */}
-
-                      <div className="match-score">
-
-                        <strong>
-                          {matchPercentage.toFixed(0)}%
-                        </strong>
-
-                        <span>
-                          Match
-                        </span>
-
+                      <div>
+                        <p className="career-label">
+                          {isTop ? "PRIMARY COMPATIBILITY" : `MATCH RANK #0${rank}`}
+                        </p>
+                        <h2>{recommendation.career}</h2>
                       </div>
-
                     </div>
 
-
-                    {/* =======================
-                        MATCH PROGRESS
-                    ======================= */}
-
-                    <div className="match-progress">
-
-                      <div
-                        className="match-progress-fill"
-                        style={{
-                          width: `${matchPercentage}%`,
-                        }}
-                      />
-
+                    <div className="match-score">
+                      <strong>{matchPercentage.toFixed(0)}%</strong>
+                      <span>Match</span>
                     </div>
+                  </div>
 
-
-                    {/* =======================
-                        CAREER DESCRIPTION
-                    ======================= */}
-
-                    <div className="career-description">
-
-                      <h3>
-                        About this career
-                      </h3>
-
-                      <p>
-                        {recommendation.description ||
-                          "No career description is available."}
-                      </p>
-
-                    </div>
-
-
-                    {/* =======================
-                        VIEW DETAILS BUTTON
-                    ======================= */}
-
-                    <button
-                      type="button"
-                      className="view-detail-button"
-                      onClick={() => {
-
-                        if (isExpanded) {
-
-                          setExpandedCareer(null);
-
-                        } else {
-
-                          setExpandedCareer(
-                            recommendation.occupation_code
-                          );
-
-                        }
-
+                  {/* MATCH BAR */}
+                  <div className="match-progress">
+                    <div
+                      className="match-progress-fill"
+                      style={{
+                        width: `${matchPercentage}%`,
                       }}
-                    >
+                    />
+                  </div>
 
-                      {isExpanded
-                        ? "Hide Details ↑"
-                        : "View in Detail →"}
+                  {/* CAREER DESCRIPTION */}
+                  <div className="career-description">
+                    <h3>Role Profile & Scope</h3>
+                    <p>
+                      {recommendation.description ||
+                        "No detailed profile available for this code."}
+                    </p>
+                  </div>
 
-                    </button>
+                  {/* VIEW DETAILS BUTTON */}
+                  <button
+                    type="button"
+                    className="view-detail-button"
+                    onClick={() => {
+                      setExpandedCareer(
+                        isExpanded ? null : recommendation.occupation_code
+                      );
+                    }}
+                  >
+                    <span>
+                      {isExpanded ? "Collapse Analysis" : "Detailed Breakdown & Roadmap"}
+                    </span>
+                    {isExpanded ? (
+                      <ChevronDownIcon size={16} style={{ transform: "rotate(180deg)" }} />
+                    ) : (
+                      <ChevronRightIcon size={16} />
+                    )}
+                  </button>
 
-
-                    {/* =================================
-                        DETAILED AI CONTENT
-                    ================================= */}
-
-                    {isExpanded && (
-
-                      <div className="career-detail-content">
-
-
-                        {/* =======================
-                            AI EXPLANATION
-                        ======================= */}
-
-                        <div className="ai-section">
-
-                          <div className="ai-section-heading">
-
-                            <span>
-                              ✨
-                            </span>
-
-                            <div>
-
-                              <h3>
-                                Why this career suits you
-                              </h3>
-
-                              <p>
-                                AI-generated insights based
-                                on your assessment profile.
-                              </p>
-
-                            </div>
-
+                  {/* EXPANDABLE AI CONTENT */}
+                  {isExpanded && (
+                    <div className="career-detail-content">
+                      {/* WHY SUITABLE */}
+                      <div className="ai-section">
+                        <div className="ai-section-heading">
+                          <div className="ai-spark-box">
+                            <SparklesIcon size={16} />
                           </div>
-
-
-                          {whySuitable.length > 0 ? (
-
-                            <div className="reason-list">
-
-                              {whySuitable.map(
-                                (
-                                  reason,
-                                  reasonIndex
-                                ) => (
-
-                                  <div
-                                    className="reason-item"
-                                    key={reasonIndex}
-                                  >
-
-                                    <span>
-                                      ✓
-                                    </span>
-
-                                    <p>
-                                      {reason}
-                                    </p>
-
-                                  </div>
-
-                                )
-                              )}
-
-                            </div>
-
-                          ) : (
-
-                            <div className="ai-empty-message">
-
-                              AI explanation is not
-                              available for this career.
-
-                            </div>
-
-                          )}
-
+                          <div>
+                            <h3>Why this career suits you</h3>
+                            <p>Algorithmic rationale mapped from your strongest dimensions.</p>
+                          </div>
                         </div>
 
-
-                        {/* =======================
-                            SKILLS
-                        ======================= */}
-
-                        <div className="skills-grid">
-
-
-                          {/* Important Skills */}
-
-                          <div className="skill-section">
-
-                            <h3>
-                              Important Skills
-                            </h3>
-
-                            {importantSkills.length >
-                            0 ? (
-
-                              <div className="skill-tags">
-
-                                {importantSkills.map(
-                                  (
-                                    skill,
-                                    skillIndex
-                                  ) => (
-
-                                    <span
-                                      className="skill-tag"
-                                      key={skillIndex}
-                                    >
-                                      {skill}
-                                    </span>
-
-                                  )
-                                )}
-
+                        {whySuitable.length > 0 ? (
+                          <div className="reason-list">
+                            {whySuitable.map((reason, reasonIndex) => (
+                              <div className="reason-item" key={reasonIndex}>
+                                <div className="reason-check">
+                                  <CheckIcon size={14} />
+                                </div>
+                                <p>{reason}</p>
                               </div>
-
-                            ) : (
-
-                              <p className="skills-empty">
-                                No skill information
-                                available.
-                              </p>
-
-                            )}
-
+                            ))}
                           </div>
-
-
-                          {/* Skills to Improve */}
-
-                          <div className="skill-section improve-section">
-
-                            <h3>
-                              Skills to Improve
-                            </h3>
-
-                            {skillsToImprove.length >
-                            0 ? (
-
-                              <div className="skill-tags">
-
-                                {skillsToImprove.map(
-                                  (
-                                    skill,
-                                    skillIndex
-                                  ) => (
-
-                                    <span
-                                      className="improve-tag"
-                                      key={skillIndex}
-                                    >
-                                      {skill}
-                                    </span>
-
-                                  )
-                                )}
-
-                              </div>
-
-                            ) : (
-
-                              <p className="skills-empty">
-                                No improvement areas
-                                available.
-                              </p>
-
-                            )}
-
+                        ) : (
+                          <div className="ai-empty-message">
+                            Detailed rationale currently synthesizing.
                           </div>
-
-                        </div>
-
-
-                        {/* =======================
-                            LEARNING ROADMAP
-                        ======================= */}
-
-                        <div className="roadmap-section">
-
-                          <div className="roadmap-heading">
-
-                            <span>
-                              📚
-                            </span>
-
-                            <div>
-
-                              <h3>
-                                Learning Roadmap
-                              </h3>
-
-                              <p>
-                                A suggested path to prepare
-                                for this career.
-                              </p>
-
-                            </div>
-
-                          </div>
-
-
-                          {learningRoadmap.length >
-                          0 ? (
-
-                            <div className="roadmap">
-
-                              {learningRoadmap.map(
-                                (
-                                  step,
-                                  stepIndex
-                                ) => (
-
-                                  <div
-                                    className="roadmap-step"
-                                    key={
-                                      step.step ||
-                                      stepIndex
-                                    }
-                                  >
-
-                                    <div className="roadmap-number">
-
-                                      {step.step ||
-                                        stepIndex + 1}
-
-                                    </div>
-
-                                    <div className="roadmap-content">
-
-                                      <h4>
-                                        {step.title}
-                                      </h4>
-
-                                      <p>
-                                        {step.description}
-                                      </p>
-
-                                    </div>
-
-                                  </div>
-
-                                )
-                              )}
-
-                            </div>
-
-                          ) : (
-
-                            <div className="ai-empty-message">
-
-                              Learning roadmap is not
-                              available for this career.
-
-                            </div>
-
-                          )}
-
-                        </div>
-
+                        )}
                       </div>
 
-                    )}
+                      {/* SKILLS SECTION */}
+                      <div className="skills-grid">
+                        <div className="skill-section">
+                          <h3>Key Competencies Required</h3>
+                          {importantSkills.length > 0 ? (
+                            <div className="skill-tags">
+                              {importantSkills.map((skill, skillIndex) => (
+                                <span className="skill-tag" key={skillIndex}>
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="skills-empty">Standard industry qualifications apply.</p>
+                          )}
+                        </div>
 
-                  </article>
+                        <div className="skill-section">
+                          <h3>Target Areas to Strengthen</h3>
+                          {skillsToImprove.length > 0 ? (
+                            <div className="skill-tags">
+                              {skillsToImprove.map((skill, skillIndex) => (
+                                <span className="skill-tag skill-tag-accent" key={skillIndex}>
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="skills-empty">Strong baseline across required skills.</p>
+                          )}
+                        </div>
+                      </div>
 
-                );
-              }
-            )}
+                      {/* LEARNING ROADMAP */}
+                      <div className="roadmap-section">
+                        <div className="roadmap-heading">
+                          <div className="roadmap-icon-box">
+                            <BookOpenIcon size={18} />
+                          </div>
+                          <div>
+                            <h3>Actionable Learning Roadmap</h3>
+                            <p>Chronological milestones to bridge skill gaps and enter the field.</p>
+                          </div>
+                        </div>
 
+                        {learningRoadmap.length > 0 ? (
+                          <div className="roadmap">
+                            {learningRoadmap.map((step, stepIndex) => (
+                              <div
+                                className="roadmap-step"
+                                key={step.step || stepIndex}
+                              >
+                                <div className="roadmap-number">
+                                  {step.step || stepIndex + 1}
+                                </div>
+                                <div className="roadmap-content">
+                                  <h4>{step.title}</h4>
+                                  <p>{step.description}</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="ai-empty-message">
+                            Standard accreditation pathways recommended.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
 
-
-          {/* =================================
-              ACTIONS
-          ================================= */}
-
+          {/* BOTTOM ACTIONS */}
           <div className="result-actions-modern">
-
+            <button
+              type="button"
+              className="dashboard-secondary-button"
+              onClick={() => navigate("/dashboard")}
+            >
+              <ArrowLeftIcon size={16} />
+              <span>Back to Dashboard</span>
+            </button>
 
             <button
               type="button"
               className="dashboard-secondary-button"
-              onClick={() =>
-                navigate("/dashboard")
-              }
+              onClick={() => navigate("/history")}
             >
-              ← Dashboard
+              <span>Past Assessments</span>
             </button>
-
-
-            <button
-              type="button"
-              className="dashboard-secondary-button"
-              onClick={() =>
-                navigate("/history")
-              }
-            >
-              View History
-            </button>
-
 
             <button
               type="button"
               className="dashboard-primary-button"
-              onClick={() =>
-                navigate("/assessment")
-              }
+              onClick={() => navigate("/assessment")}
             >
-              Take New Assessment →
+              <span>New Diagnostic</span>
+              <ArrowRightIcon size={16} />
             </button>
-
           </div>
-
         </main>
-
       </div>
-
     </div>
   );
 }

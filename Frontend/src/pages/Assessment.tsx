@@ -4,6 +4,12 @@ import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
+import {
+  ArrowRightIcon,
+  ArrowLeftIcon,
+  CheckIcon,
+  SparklesIcon,
+} from "../components/Icons";
 import { API_BASE_URL } from "../pages/config";
 
 interface Question {
@@ -17,11 +23,8 @@ function Assessment() {
   const navigate = useNavigate();
 
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [answers, setAnswers] =
-    useState<Record<string, number>>({});
-
-  const [currentQuestion, setCurrentQuestion] =
-    useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [currentQuestion, setCurrentQuestion] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -45,10 +48,7 @@ function Assessment() {
           `${API_BASE_URL}/assessment/questions`
         );
 
-        if (
-          !response.data ||
-          !Array.isArray(response.data.questions)
-        ) {
+        if (!response.data || !Array.isArray(response.data.questions)) {
           throw new Error("Invalid question data.");
         }
 
@@ -64,13 +64,10 @@ function Assessment() {
           }
 
           setError(
-            err.response?.data?.detail ||
-              "Unable to load assessment questions."
+            err.response?.data?.detail || "Unable to load assessment questions."
           );
         } else {
-          setError(
-            "Unable to load assessment questions."
-          );
+          setError("Unable to load assessment questions.");
         }
       } finally {
         setLoading(false);
@@ -79,7 +76,6 @@ function Assessment() {
 
     fetchQuestions();
   }, [navigate]);
-
 
   /* =========================================
      SELECT ANSWER
@@ -100,7 +96,6 @@ function Assessment() {
     setError("");
   };
 
-
   /* =========================================
      NEXT QUESTION
   ========================================= */
@@ -113,18 +108,14 @@ function Assessment() {
     }
 
     if (answers[current.feature] === undefined) {
-      setError(
-        "Please select an answer before continuing."
-      );
+      setError("Please select a rating to continue.");
       return;
     }
 
     setError("");
 
     if (currentQuestion < questions.length - 1) {
-      setCurrentQuestion(
-        (previous) => previous + 1
-      );
+      setCurrentQuestion((previous) => previous + 1);
 
       window.scrollTo({
         top: 0,
@@ -133,17 +124,13 @@ function Assessment() {
     }
   };
 
-
   /* =========================================
      PREVIOUS QUESTION
   ========================================= */
 
   const goPrevious = () => {
     if (currentQuestion > 0) {
-      setCurrentQuestion(
-        (previous) => previous - 1
-      );
-
+      setCurrentQuestion((previous) => previous - 1);
       setError("");
 
       window.scrollTo({
@@ -153,26 +140,21 @@ function Assessment() {
     }
   };
 
-
   /* =========================================
      SUBMIT ASSESSMENT
   ========================================= */
 
   const handleSubmit = async () => {
     const unanswered = questions.filter(
-      (question) =>
-        answers[question.feature] === undefined
+      (question) => answers[question.feature] === undefined
     );
 
     if (unanswered.length > 0) {
       setError(
-        `Please answer all questions. ${
-          unanswered.length
-        } question${
+        `Please complete all questions. ${unanswered.length} question${
           unanswered.length > 1 ? "s are" : " is"
-        } still unanswered.`
+        } remaining.`
       );
-
       return;
     }
 
@@ -206,10 +188,7 @@ function Assessment() {
 
       navigate("/result");
     } catch (err) {
-      console.error(
-        "Recommendation error:",
-        err
-      );
+      console.error("Recommendation error:", err);
 
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
@@ -219,19 +198,15 @@ function Assessment() {
         }
 
         setError(
-          err.response?.data?.detail ||
-            "Unable to generate recommendations."
+          err.response?.data?.detail || "Unable to generate recommendations."
         );
       } else {
-        setError(
-          "Something went wrong. Please try again."
-        );
+        setError("Something went wrong while generating recommendations.");
       }
     } finally {
       setSubmitting(false);
     }
   };
-
 
   /* =========================================
      LOADING
@@ -241,31 +216,19 @@ function Assessment() {
     return (
       <div className="dashboard-layout">
         <Sidebar />
-
         <div className="dashboard-main">
           <Topbar />
-
           <main className="assessment-page">
             <div className="assessment-loading">
-              <div className="loading-spinner">
-                ⟳
-              </div>
-
-              <h2>
-                Loading assessment...
-              </h2>
-
-              <p>
-                Please wait while we prepare
-                your questions.
-              </p>
+              <div className="loading-spinner" />
+              <h2>Preparing your diagnostic questions...</h2>
+              <p>Calibrating dimensions across cognitive and skill competencies.</p>
             </div>
           </main>
         </div>
       </div>
     );
   }
-
 
   /* =========================================
      NO QUESTIONS / ERROR
@@ -275,30 +238,15 @@ function Assessment() {
     return (
       <div className="dashboard-layout">
         <Sidebar />
-
         <div className="dashboard-main">
           <Topbar />
-
           <main className="assessment-page">
             <div className="assessment-error-card">
-              <div className="assessment-error-icon">
-                !
-              </div>
-
-              <h2>
-                Unable to load assessment
-              </h2>
-
-              <p>
-                {error ||
-                  "No assessment questions were found."}
-              </p>
-
+              <h2>Unable to load assessment</h2>
+              <p>{error || "No assessment questions were found."}</p>
               <button
                 className="dashboard-primary-button"
-                onClick={() =>
-                  navigate("/dashboard")
-                }
+                onClick={() => navigate("/dashboard")}
               >
                 Back to Dashboard
               </button>
@@ -309,257 +257,138 @@ function Assessment() {
     );
   }
 
-
   /* =========================================
      CURRENT QUESTION
   ========================================= */
 
-  const question =
-    questions[currentQuestion];
-
-  const selectedAnswer =
-    answers[question.feature];
-
-  const progress =
-    ((currentQuestion + 1) /
-      questions.length) *
-    100;
-
-  const answeredCount =
-    Object.keys(answers).length;
-
-  const isLastQuestion =
-    currentQuestion ===
-    questions.length - 1;
-
+  const question = questions[currentQuestion];
+  const selectedAnswer = answers[question.feature];
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+  const answeredCount = Object.keys(answers).length;
+  const isLastQuestion = currentQuestion === questions.length - 1;
 
   /* =========================================
      CATEGORY
   ========================================= */
 
-  let category = "Interests";
+  let category = "Interests & Orientation";
 
-  if (
-    question.feature.startsWith("skill_")
-  ) {
-    category = "Skills";
-  } else if (
-    question.feature.startsWith("ability_")
-  ) {
-    category = "Abilities";
+  if (question.feature.startsWith("skill_")) {
+    category = "Skills & Competencies";
+  } else if (question.feature.startsWith("ability_")) {
+    category = "Cognitive Abilities";
   }
-
-
-  /* =========================================
-     RENDER
-  ========================================= */
 
   return (
     <div className="dashboard-layout">
-
       <Sidebar />
 
       <div className="dashboard-main">
-
         <Topbar />
 
         <main className="assessment-page">
-
-          {/* =================================
-              PAGE HEADER
-          ================================= */}
-
+          {/* PAGE HEADER */}
           <section className="assessment-title">
-
             <div>
-              <p className="welcome-label">
-                CAREER ASSESSMENT
-              </p>
-
-              <h1>
-                Discover Your Career Path
-              </h1>
-
+              <span className="panel-kicker">VOCATIONAL DIAGNOSTIC</span>
+              <h1>Career Compatibility Assessment</h1>
               <p>
-                Answer each question honestly.
-                Your responses help us find careers
-                that match your skills, abilities
-                and interests.
+                Evaluate your personal inclination and competence. The model
+                evaluates response distribution against industry occupation vectors.
               </p>
             </div>
-
           </section>
 
-
-          {/* =================================
-              PROGRESS
-          ================================= */}
-
+          {/* PROGRESS */}
           <section className="assessment-progress-card">
-
             <div className="assessment-progress-top">
-
               <div className="assessment-progress-text">
-
-                <span>
-                  Assessment Progress
-                </span>
-
+                <span>Progress Milestone</span>
                 <strong>
-                  Question {currentQuestion + 1} of{" "}
-                  {questions.length}
+                  Question {currentQuestion + 1} of {questions.length}
                 </strong>
-
               </div>
 
               <div className="progress-percentage">
                 {Math.round(progress)}%
               </div>
-
             </div>
 
-
             <div className="modern-progress-bar">
-
               <div
                 className="modern-progress-fill"
                 style={{
                   width: `${progress}%`,
                 }}
               />
-
             </div>
-
 
             <div className="assessment-progress-footer">
-              <span>
-                {answeredCount} of{" "}
-                {questions.length} answered
-              </span>
-
-              <span>
-                {questions.length -
-                  answeredCount} remaining
-              </span>
+              <span>{answeredCount} of {questions.length} completed</span>
+              <span>{questions.length - answeredCount} remaining</span>
             </div>
-
           </section>
 
-
-          {/* =================================
-              QUESTION
-          ================================= */}
-
+          {/* QUESTION CARD */}
           <section className="modern-question-card">
-
             <div className="question-top">
-
               <span className="question-badge">
-                Question {currentQuestion + 1}
+                Item {currentQuestion + 1} of {questions.length}
               </span>
-
-              <span className="question-category">
-                {category}
-              </span>
-
+              <span className="question-category">{category}</span>
             </div>
 
-
-            <h2>
-              {question.question}
-            </h2>
-
+            <h2>{question.question}</h2>
 
             <p className="question-instruction">
-              How would you rate yourself?
+              Select the degree that best describes your natural inclination or skill:
             </p>
 
-
-            {/* =================================
-                RATING OPTIONS
-            ================================= */}
-
+            {/* RATING OPTIONS */}
             <div className="modern-rating">
+              {[
+                { value: 1, label: "Very Low" },
+                { value: 2, label: "Low" },
+                { value: 3, label: "Moderate" },
+                { value: 4, label: "High" },
+                { value: 5, label: "Very High" },
+              ].map(({ value, label }) => {
+                const selected = selectedAnswer === value;
 
-              {[1, 2, 3, 4, 5].map(
-                (value) => {
-
-                  const selected =
-                    selectedAnswer === value;
-
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      className={`modern-rating-option ${
-                        selected
-                          ? "selected"
-                          : ""
-                      }`}
-                      onClick={() =>
-                        handleAnswer(value)
-                      }
-                      disabled={submitting}
-                    >
-
-                      <span className="rating-number">
-                        {value}
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`modern-rating-option ${selected ? "selected" : ""}`}
+                    onClick={() => handleAnswer(value)}
+                    disabled={submitting}
+                  >
+                    <span className="rating-number">{value}</span>
+                    <span className="rating-text">{label}</span>
+                    {selected && (
+                      <span className="rating-check">
+                        <CheckIcon size={14} />
                       </span>
-
-                      <span className="rating-text">
-                        {value === 1 &&
-                          "Very Low"}
-
-                        {value === 2 &&
-                          "Low"}
-
-                        {value === 3 &&
-                          "Moderate"}
-
-                        {value === 4 &&
-                          "High"}
-
-                        {value === 5 &&
-                          "Very High"}
-                      </span>
-
-                    </button>
-                  );
-                }
-              )}
-
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
+            {/* ERROR */}
+            {error && <div className="assessment-error">{error}</div>}
 
-            {/* =================================
-                ERROR
-            ================================= */}
-
-            {error && (
-              <div className="assessment-error">
-                {error}
-              </div>
-            )}
-
-
-            {/* =================================
-                NAVIGATION
-            ================================= */}
-
+            {/* NAVIGATION */}
             <div className="assessment-navigation">
-
               <button
                 type="button"
                 className="assessment-back-button"
                 onClick={goPrevious}
-                disabled={
-                  currentQuestion === 0 ||
-                  submitting
-                }
+                disabled={currentQuestion === 0 || submitting}
               >
-                ← Previous
+                <ArrowLeftIcon size={16} />
+                <span>Previous</span>
               </button>
-
 
               {!isLastQuestion ? (
                 <button
@@ -568,54 +397,45 @@ function Assessment() {
                   onClick={goNext}
                   disabled={submitting}
                 >
-                  Next Question →
+                  <span>Next Dimension</span>
+                  <ArrowRightIcon size={16} />
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="dashboard-primary-button assessment-next-button"
+                  className="dashboard-primary-button assessment-next-button submit-accent"
                   onClick={handleSubmit}
                   disabled={submitting}
                 >
-                  {submitting
-                    ? "Generating..."
-                    : "Submit Assessment ✓"}
+                  {submitting ? (
+                    <span>Synthesizing Model...</span>
+                  ) : (
+                    <>
+                      <span>Complete & Generate Recommendations</span>
+                      <CheckIcon size={16} />
+                    </>
+                  )}
                 </button>
               )}
-
             </div>
-
           </section>
 
-
-          {/* =================================
-              TIP
-          ================================= */}
-
+          {/* ASSESSMENT TIP */}
           <section className="assessment-tip">
-
-            <span className="tip-icon">
-              💡
-            </span>
-
+            <div className="tip-icon-box">
+              <SparklesIcon size={18} />
+            </div>
             <div>
-              <strong>
-                Tip
-              </strong>
-
+              <strong>Methodology Note</strong>
               <p>
-                There are no right or wrong
-                answers. Choose the option that
-                best describes you.
+                Objective honesty yields the most accurate occupational match.
+                Avoid answering what you think is "correct" — this model values
+                differentiated self-appraisal over uniform high marks.
               </p>
             </div>
-
           </section>
-
         </main>
-
       </div>
-
     </div>
   );
 }

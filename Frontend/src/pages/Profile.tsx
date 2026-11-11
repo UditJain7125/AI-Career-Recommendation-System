@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
+import UserAvatar from "../components/UserAvatar";
+import { CameraIcon, TrashIcon, CheckIcon } from "../components/Icons";
 import { API_BASE_URL } from "../pages/config";
 
 interface ProfileData {
@@ -43,14 +45,11 @@ function Profile() {
 
     const fetchProfile = async () => {
       try {
-        const response = await axios.get(
-          `${API_BASE_URL}/profile`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await axios.get(`${API_BASE_URL}/profile`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         setProfile(response.data);
       } catch (err) {
@@ -64,8 +63,7 @@ function Profile() {
           }
 
           setError(
-            err.response?.data?.detail ||
-              "Unable to load profile."
+            err.response?.data?.detail || "Unable to load profile."
           );
         } else {
           setError("Something went wrong.");
@@ -92,7 +90,7 @@ function Profile() {
     }
 
     if (!file.type.startsWith("image/")) {
-      setError("Please select an image file.");
+      setError("Please select a valid image file (JPEG, PNG, or WebP).");
       setSelectedFile(null);
       return;
     }
@@ -126,7 +124,6 @@ function Profile() {
     }
 
     const formData = new FormData();
-
     formData.append("photo", selectedFile);
 
     setUploading(true);
@@ -145,8 +142,7 @@ function Profile() {
       );
 
       setMessage(
-        response.data.message ||
-          "Profile photo uploaded successfully."
+        response.data.message || "Profile photo updated successfully."
       );
 
       setProfile((previous) => {
@@ -172,11 +168,10 @@ function Profile() {
         }
 
         setError(
-          err.response?.data?.detail ||
-            "Unable to upload profile photo."
+          err.response?.data?.detail || "Unable to upload profile photo."
         );
       } else {
-        setError("Something went wrong.");
+        setError("Something went wrong while uploading photo.");
       }
     } finally {
       setUploading(false);
@@ -218,8 +213,7 @@ function Profile() {
       );
 
       setMessage(
-        response.data.message ||
-          "Profile photo deleted successfully."
+        response.data.message || "Profile photo deleted successfully."
       );
 
       setProfile((previous) => {
@@ -245,8 +239,7 @@ function Profile() {
         }
 
         setError(
-          err.response?.data?.detail ||
-            "Unable to delete profile photo."
+          err.response?.data?.detail || "Unable to delete profile photo."
         );
       } else {
         setError("Something went wrong.");
@@ -264,13 +257,12 @@ function Profile() {
     return (
       <div className="dashboard-layout">
         <Sidebar />
-
         <div className="dashboard-main">
           <Topbar />
-
           <main className="dashboard-content">
-            <div className="profile-loading">
-              Loading profile...
+            <div className="dashboard-loading">
+              <div className="loading-spinner" />
+              <h2>Loading profile details...</h2>
             </div>
           </main>
         </div>
@@ -286,10 +278,8 @@ function Profile() {
     return (
       <div className="dashboard-layout">
         <Sidebar />
-
         <div className="dashboard-main">
           <Topbar />
-
           <main className="dashboard-content">
             <div className="error-message">
               {error || "Profile could not be loaded."}
@@ -300,105 +290,65 @@ function Profile() {
     );
   }
 
-  // =========================================
-  // PROFILE IMAGE URL
-  // =========================================
-
   const imageUrl = profile.profile_image
     ? `${API_BASE_URL}/${profile.profile_image}`
     : null;
 
-  // =========================================
-  // PROFILE PAGE
-  // =========================================
-
   return (
     <div className="dashboard-layout">
-
       <Sidebar />
 
       <div className="dashboard-main">
-
         <Topbar />
 
         <main className="dashboard-content">
-
           <div className="profile-page">
-
             {/* PAGE HEADER */}
-
             <div className="profile-page-header">
-
               <div>
-
-                <p className="welcome-label">
-                  ACCOUNT
-                </p>
-
-                <h1>
-                  My Profile
-                </h1>
-
-                <p>
-                  Manage your personal information
-                  and profile photo.
-                </p>
-
+                <span className="panel-kicker">USER CREDENTIALS</span>
+                <h1>Account Profile</h1>
+                <p>Manage your verified identity, credentials, and avatar.</p>
               </div>
-
             </div>
 
+            {/* FEEDBACK MESSAGES */}
+            {message && (
+              <div className="success-message">
+                <CheckIcon size={16} />
+                <span>{message}</span>
+              </div>
+            )}
+
+            {error && (
+              <div className="error-message">
+                <span>{error}</span>
+              </div>
+            )}
 
             {/* PROFILE CARD */}
-
             <div className="profile-main-card">
-
-
-              {/* LEFT SIDE */}
-
+              {/* LEFT SIDE: AVATAR & CONTROLS */}
               <div className="profile-photo-section">
-
                 <div className="profile-photo-wrapper">
-
-                  {imageUrl ? (
-
-                    <img
-                      src={imageUrl}
-                      alt="Profile"
-                      className="profile-photo"
-                    />
-
-                  ) : (
-
-                    <div className="profile-photo-placeholder">
-                      👤
-                    </div>
-
-                  )}
-
+                  <UserAvatar
+                    name={profile.name || "User"}
+                    src={imageUrl}
+                    size="xl"
+                  />
                 </div>
 
-
-                <h2>
-                  {profile.name || "User"}
-                </h2>
-
-                <p className="profile-email">
-                  {profile.email}
-                </p>
-
+                <h2>{profile.name || "User"}</h2>
+                <p className="profile-email">{profile.email}</p>
 
                 {/* PHOTO CONTROLS */}
-
                 <div className="profile-upload">
-
-                  {/* CHOOSE PHOTO */}
-
                   <label
                     htmlFor="profile-photo-input"
                     className="profile-upload-button"
                   >
-                    📷 Choose Photo
+                    <CameraIcon size={16} />
+                    <span>Choose Photo</span>
                   </label>
 
                   <input
@@ -409,185 +359,77 @@ function Profile() {
                     hidden
                   />
 
-
-                  {/* SELECTED FILE */}
-
                   {selectedFile && (
-
-                    <>
-                      <p className="selected-file">
-                        {selectedFile.name}
-                      </p>
-
+                    <div className="selected-file-wrapper">
+                      <p className="selected-file">{selectedFile.name}</p>
                       <button
                         type="button"
                         className="dashboard-primary-button"
                         onClick={handleUpload}
                         disabled={uploading}
                       >
-                        {uploading
-                          ? "Uploading..."
-                          : "Upload Photo"}
+                        {uploading ? "Uploading..." : "Save Photo"}
                       </button>
-                    </>
-
+                    </div>
                   )}
 
-
-                  {/* DELETE PHOTO */}
-
                   {imageUrl && (
-
                     <button
                       type="button"
                       className="profile-delete-button"
                       onClick={handleDeletePhoto}
                       disabled={deleting}
                     >
-                      {deleting
-                        ? "Deleting..."
-                        : "🗑 Delete Photo"}
+                      <TrashIcon size={15} />
+                      <span>{deleting ? "Deleting..." : "Delete Photo"}</span>
                     </button>
-
                   )}
-
                 </div>
-
 
                 <small className="profile-photo-note">
-                  Profile photo is optional.
-                  <br />
-                  Maximum file size: 5 MB.
+                  JPEG, PNG, or WebP. Max 5 MB.
                 </small>
-
               </div>
 
-
-              {/* RIGHT SIDE */}
-
+              {/* RIGHT SIDE: INFORMATION */}
               <div className="profile-information">
-
-                <h2>
-                  Personal Information
-                </h2>
-
+                <span className="panel-kicker">ACADEMIC & PROFESSIONAL DETAILS</span>
+                <h2>Personal Information</h2>
                 <p className="profile-information-subtitle">
-                  Your account information
+                  Information recorded during registration used for model alignment.
                 </p>
 
-
                 <div className="profile-info-grid">
-
-
-                  {/* FULL NAME */}
-
                   <div className="profile-info-item">
-
-                    <span>
-                      Full Name
-                    </span>
-
-                    <strong>
-                      {profile.name || "--"}
-                    </strong>
-
+                    <span>Full Name</span>
+                    <strong>{profile.name || "--"}</strong>
                   </div>
 
-
-                  {/* EMAIL */}
-
                   <div className="profile-info-item">
-
-                    <span>
-                      Email
-                    </span>
-
-                    <strong>
-                      {profile.email || "--"}
-                    </strong>
-
+                    <span>Email Address</span>
+                    <strong>{profile.email || "--"}</strong>
                   </div>
 
-
-                  {/* EDUCATION */}
-
                   <div className="profile-info-item">
-
-                    <span>
-                      Education
-                    </span>
-
-                    <strong>
-                      {profile.education || "--"}
-                    </strong>
-
+                    <span>Education Level</span>
+                    <strong>{profile.education || "--"}</strong>
                   </div>
 
-
-                  {/* COURSE */}
-
                   <div className="profile-info-item">
-
-                    <span>
-                      Course / Branch
-                    </span>
-
-                    <strong>
-                      {profile.course || "--"}
-                    </strong>
-
+                    <span>Course / Branch</span>
+                    <strong>{profile.course || "--"}</strong>
                   </div>
 
-
-                  {/* GRADUATION YEAR */}
-
                   <div className="profile-info-item">
-
-                    <span>
-                      Graduation Year
-                    </span>
-
-                    <strong>
-                      {profile.graduation_year || "--"}
-                    </strong>
-
+                    <span>Graduation Year</span>
+                    <strong>{profile.graduation_year || "--"}</strong>
                   </div>
-
-
                 </div>
-
               </div>
-
             </div>
-
-
-            {/* SUCCESS MESSAGE */}
-
-            {message && (
-
-              <div className="success-message">
-                ✓ {message}
-              </div>
-
-            )}
-
-
-            {/* ERROR MESSAGE */}
-
-            {error && (
-
-              <div className="error-message">
-                {error}
-              </div>
-
-            )}
-
           </div>
-
         </main>
-
       </div>
-
     </div>
   );
 }

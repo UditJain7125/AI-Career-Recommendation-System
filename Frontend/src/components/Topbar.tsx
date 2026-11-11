@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import axios from "axios";
 import { API_BASE_URL } from "../pages/config";
+import { BellIcon } from "./Icons";
+import UserAvatar from "./UserAvatar";
 
 interface ProfileData {
   name: string;
+  email?: string;
   profile_image?: string | null;
 }
 
@@ -19,14 +23,11 @@ function Topbar() {
 
     const fetchProfile = async () => {
       try {
-        const response = await axios.get(
-          `${API_BASE_URL}/profile`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await axios.get(`${API_BASE_URL}/profile`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         setProfile(response.data);
       } catch (error) {
@@ -43,27 +44,34 @@ function Topbar() {
 
   return (
     <header className="topbar">
-      <div>
-        <h2>AI Career Recommendation</h2>
-        <p>Find the career that matches you.</p>
+      <div className="topbar-title-group">
+        <h2>AI Career Intelligence</h2>
+        <p>Data-driven career recommendations & personalized growth</p>
       </div>
 
       <div className="topbar-profile">
-        <div className="notification">
-          🔔
-        </div>
+        {/* Notification pill */}
+        <button
+          className="notification-btn"
+          aria-label="Notifications"
+          title="Notifications"
+        >
+          <BellIcon size={18} />
+          <span className="notification-dot" />
+        </button>
 
-        {imageUrl ? (
-          <img
+        {/* User profile link */}
+        <Link to="/profile" className="topbar-user-chip" title="View Profile">
+          <UserAvatar
+            name={profile?.name || "User"}
             src={imageUrl}
-            alt="Profile"
-            className="profile-avatar profile-avatar-image"
+            size="sm"
           />
-        ) : (
-          <div className="profile-avatar">
-            👤
+          <div className="topbar-user-info">
+            <span className="topbar-user-name">{profile?.name || "Account"}</span>
+            <span className="topbar-user-role">Student</span>
           </div>
-        )}
+        </Link>
       </div>
     </header>
   );
