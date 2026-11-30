@@ -2654,19 +2654,20 @@ button:disabled {
     top: 0 !important;
     bottom: 0 !important;
     height: 100vh !important;
+    z-index: 50 !important;
     transition: transform 0.25s var(--ease-out) !important;
   }
 
   .sidebar.mobile-sidebar-open {
     transform: translateX(260px) !important;
-    box-shadow: 12px 0 36px rgba(15, 23, 42, 0.25) !important;
+    box-shadow: 12px 0 36px rgba(15, 23, 42, 0.3) !important;
   }
 
   .mobile-menu-button {
     position: fixed;
     top: 14px;
     left: 14px;
-    z-index: 50;
+    z-index: 60;
     width: 38px;
     height: 38px;
     border-radius: var(--r-md);
@@ -2679,12 +2680,14 @@ button:disabled {
     box-shadow: var(--sh-sm);
   }
 
+  /* Overlay blurs the BACKGROUND content, not the sidebar */
   .sidebar-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.4);
-    backdrop-filter: blur(4px);
-    z-index: 35;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 40;
   }
 
   .dashboard-columns {

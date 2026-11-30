@@ -842,10 +842,13 @@ async def recommend_from_resume(
 
     except ValueError as ve:
         raise HTTPException(status_code=422, detail=str(ve))
+    except HTTPException:
+        raise
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         print("Resume analysis error:", str(e))
         raise HTTPException(
             status_code=500,
             detail=f"An error occurred while analyzing the resume: {str(e)}"
         )
-
