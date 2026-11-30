@@ -58,7 +58,11 @@ app = FastAPI(
     title="AI Career Recommendation System",
     version="1.0.0"
 )
-Base.metadata.create_all(bind=engine)
+
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as db_err:
+    print("Warning: Database connection could not be established on boot:", db_err)
 
 # =========================================
 # STATIC FILES
@@ -731,3 +735,117 @@ def delete_profile_photo(
         "message": "Profile photo deleted successfully",
         "profile_image": None
     }
+
+
+# =========================================
+# EXPLORE CAREERS ENDPOINTS
+# =========================================
+
+CAREER_CATALOG_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "model",
+    "career_catalog.json"
+)
+
+_cached_catalog = None
+
+def get_career_catalog():
+    global _cached_catalog
+    if _cached_catalog is None:
+        if os.path.exists(CAREER_CATALOG_PATH):
+            with open(CAREER_CATALOG_PATH, "r", encoding="utf-8") as f:
+                _cached_catalog = json.load(f)
+        else:
+            _cached_catalog = []
+    return _cached_catalog
+
+
+@app.get("/careers")
+def list_careers(
+    search: str = "",
+    category: str = "",
+    education: str = "",
+    page: int = 1,
+    limit: int = 12
+):
+    catalog = get_career_catalog()
+    filtered = catalog
+
+    if search:
+        s = search.lower().strip()
+        filtered = [
+            c for c in filtered
+            if s in c["career"].lower()
+            or s in c["description"].lower()
+            or any(s in skill.lower() for skill in c.get("skills", []))
+        ]
+
+    if category and category != "All":
+        filtered = [c for c in filtered if c.get("category") == category]
+
+    if education and education != "All":
+        filtered = [c for c in filtered if c.get("education") == education]
+
+    total = len(filtered)
+    start_idx = max(0, (page - 1) * limit)
+    end_idx = start_idx + limit
+    items = filtered[start_idx:end_idx]
+
+    # Collect available distinct categories
+    categories = sorted(list({c.get("category", "") for c in catalog if c.get("category")}))
+
+    return {
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "total_pages": max(1, (total + limit - 1) // limit),
+        "categories": categories,
+        "careers": items
+    }
+
+
+@app.get("/careers/{occupation_code}")
+def get_career_detail(occupation_code: str):
+    catalog = get_career_catalog()
+    career = next((c for c in catalog if c["occupation_code"] == occupation_code), None)
+    if not career:
+        raise HTTPException(status_code=404, detail="Career not found")
+    return career
+
+
+# =========================================
+# RESUME PARSER & CAREER RECOMMENDATION
+# =========================================
+
+@app.post("/resume/recommend")
+async def recommend_from_resume(
+    file: UploadFile = File(...)
+):
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF resume files are supported at this time."
+        )
+
+    try:
+        from recommendation.resume_service import process_resume_and_recommend
+
+        pdf_bytes = await file.read()
+        if len(pdf_bytes) > 10 * 1024 * 1024:
+            raise HTTPException(
+                status_code=400,
+                detail="File size exceeds maximum limit of 10MB."
+            )
+
+        result = process_resume_and_recommend(pdf_bytes, top_n=5)
+        return result
+
+    except ValueError as ve:
+        raise HTTPException(status_code=422, detail=str(ve))
+    except Exception as e:
+        print("Resume analysis error:", str(e))
+        raise HTTPException(
+            status_code=500,
+            detail=f"An error occurred while analyzing the resume: {str(e)}"
+        )
+

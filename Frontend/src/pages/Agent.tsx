@@ -104,7 +104,7 @@ function Agent() {
   const suggestedQuestions = [
     "What are my highest matching careers and why?",
     "What technical skills should I prioritize improving first?",
-    "Generate a 6-month roadmap for my #1 recommended role.",
+    "Generate a 6-month roadmap for my top recommended role.",
     "How does my academic background align with the market?",
   ];
 

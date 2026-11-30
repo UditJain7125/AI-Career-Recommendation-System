@@ -253,7 +253,7 @@ function History() {
                       <div>
                         <span className="panel-kicker">HISTORICAL SNAPSHOT</span>
                         <h2 className="history-assessment-number">
-                          Assessment Session #{displayNumber}
+                          Assessment Session {displayNumber}
                         </h2>
                         <p>
                           {assessment.recommendations.length} curated career alignments
@@ -298,11 +298,15 @@ function History() {
                             >
                               <div className="history-recommendation-header">
                                 <div className="history-career-info">
-                                  <span className="history-rank-badge">
+                                  <span
+                                    className={`history-rank-badge ${
+                                      rank === 1 ? "gold-rank" : ""
+                                    }`}
+                                  >
                                     {rank === 1 ? (
-                                      <StarIcon size={13} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 4 }} />
+                                      <StarIcon size={12} fill="currentColor" />
                                     ) : null}
-                                    Rank #{rank}
+                                    Rank {rank}
                                   </span>
                                   <h3>{recommendation.career}</h3>
                                 </div>

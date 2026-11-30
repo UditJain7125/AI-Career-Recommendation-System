@@ -238,7 +238,7 @@ function Result() {
 
                       <div>
                         <p className="career-label">
-                          {isTop ? "PRIMARY COMPATIBILITY" : `MATCH RANK #0${rank}`}
+                          {isTop ? "PRIMARY COMPATIBILITY" : `MATCH RANK 0${rank}`}
                         </p>
                         <h2>{recommendation.career}</h2>
                       </div>

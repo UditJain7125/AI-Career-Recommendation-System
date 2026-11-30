@@ -1,4 +1,12 @@
 // Central place for the backend API base URL.
-// Change this one line to switch between local development and production.
+// Auto-detects local development vs production (Render)
 
-export const API_BASE_URL = "https://ai-career-recommendation-system-186c.onrender.com";
+const isLocalhost = Boolean(
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "[::1]"
+);
+
+export const API_BASE_URL = isLocalhost
+  ? "http://127.0.0.1:8000"
+  : "https://ai-career-recommendation-system-186c.onrender.com";

@@ -61,6 +61,16 @@ This system solves that problem through a structured **68-question career assess
 - 1–5 rating scale
 - Progress tracking with Previous / Next navigation
 
+### Explore Careers Directory
+- Explore 1,016 real-world occupational pathways from the O*NET database
+- Real-time search across job titles, descriptions, and core skills
+- Industry group and educational benchmark filtering with interactive detail modals
+
+### AI Resume Matcher & ATS Analyzer
+- Upload PDF resumes to extract skills, candidate profile, and qualifications automatically
+- Automated ATS readiness score (out of 100) and actionable improvement tips
+- Seamlessly projects resume data into the 68-dimension ML vector for instant career alignment
+
 ### Career Recommendation
 - ML-based profile matching with standardized feature scaling
 - Cosine similarity against 1,016 O*NET career profiles

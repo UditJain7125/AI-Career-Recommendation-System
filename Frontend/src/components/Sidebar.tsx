@@ -44,6 +44,11 @@ function Sidebar() {
       icon: AssessmentIcon,
     },
     {
+      to: "/careers",
+      label: "Explore Careers",
+      icon: CompassIcon,
+    },
+    {
       to: "/agent",
       label: "AI Assistant",
       icon: SparklesIcon,

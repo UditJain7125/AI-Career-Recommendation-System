@@ -188,7 +188,7 @@ function Dashboard() {
 
             <button
               className="dashboard-primary-button"
-              onClick={() => navigate("/assessment")}
+              onClick={() => navigate("/recommendation-method")}
             >
               <span>Take Assessment</span>
               <ArrowRightIcon size={16} />
@@ -269,7 +269,7 @@ function Dashboard() {
 
               <button
                 className="dashboard-primary-button"
-                onClick={() => navigate("/assessment")}
+                onClick={() => navigate("/recommendation-method")}
               >
                 <span>Start Assessment</span>
                 <ArrowRightIcon size={16} />
@@ -358,7 +358,7 @@ function Dashboard() {
                 </p>
                 <button
                   className="dashboard-primary-button"
-                  onClick={() => navigate("/assessment")}
+                  onClick={() => navigate("/recommendation-method")}
                 >
                   <span>Begin Initial Assessment</span>
                   <ArrowRightIcon size={16} />

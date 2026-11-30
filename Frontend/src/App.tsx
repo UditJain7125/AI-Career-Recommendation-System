@@ -8,6 +8,9 @@ import History from "./pages/History";
 import Profile from "./pages/Profile";
 import Agent from "./pages/Agent";
 import Auth from "./pages/Auth";
+import RecommendationMethod from "./pages/RecommendationMethod";
+import Careers from "./pages/Careers";
+import Resume from "./pages/Resume";
 
 function App() {
   return (
@@ -22,6 +25,9 @@ function App() {
         <Route path="/history" element={<History />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/agent" element={<Agent />} />
+        <Route path="/recommendation-method" element={<RecommendationMethod />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/resume" element={<Resume />} />
       </Routes>
     </HashRouter>
   );
