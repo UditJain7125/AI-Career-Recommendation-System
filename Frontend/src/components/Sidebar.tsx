@@ -65,7 +65,7 @@ function Sidebar() {
     <>
       {/* Mobile toggle button */}
       <button
-        className="mobile-menu-button"
+        className={`mobile-menu-button ${mobileOpen ? "is-open" : ""}`}
         onClick={toggleMenu}
         aria-label="Toggle sidebar navigation"
       >
