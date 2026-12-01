@@ -89,9 +89,10 @@ function Home() {
           </h1>
 
           <p className="home-description">
-            Step beyond generic aptitude quizzes. Our machine-learning model
-            maps your individual interests and skill competencies against occupational
-            standards to uncover high-alignment careers with personalized AI roadmaps.
+            Step beyond generic aptitude quizzes. Take our 68-question assessment
+            or upload your resume, and our machine-learning model maps your skills,
+            abilities, and interests against O*NET occupational profiles to uncover
+            high-alignment careers with personalized AI roadmaps.
           </p>
 
           <div className="home-hero-buttons">
@@ -118,13 +119,13 @@ function Home() {
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat-item">
-              <strong>1,000+</strong>
-              <span>Occupational Benchmarks</span>
+              <strong>1,016</strong>
+              <span>O*NET Career Profiles</span>
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat-item">
-              <strong>94%</strong>
-              <span>Recommendation Alignment</span>
+              <strong>Top 5</strong>
+              <span>Ranked Career Matches</span>
             </div>
           </div>
         </div>
@@ -136,17 +137,18 @@ function Home() {
           <span className="home-label">HOW IT WORKS</span>
           <h2>A Rigorous, Three-Stage Evaluation</h2>
           <p>
-            From cognitive response gathering to similarity clustering and generative growth plans.
+            From profile gathering to similarity matching and generative growth plans.
           </p>
         </div>
 
         <div className="home-steps">
           <div className="home-step-card">
             <div className="home-step-number">01</div>
-            <h3>Structured Assessment</h3>
+            <h3>Assessment or Resume</h3>
             <p>
-              Complete a calibrated 68-dimension questionnaire gauging technical,
-              creative, interpersonal, and analytical inclinations.
+              Answer a calibrated 68-question assessment covering skills,
+              abilities, and interests, or upload a PDF resume and let AI build
+              your profile automatically.
             </p>
           </div>
 
@@ -154,8 +156,8 @@ function Home() {
             <div className="home-step-number">02</div>
             <h3>Vector Proximity Matching</h3>
             <p>
-              Your multi-dimensional profile is scored against vetted industry
-              roles using cosine similarity and machine-learning clustering.
+              Your 68-dimension profile is standardized and compared against
+              1,016 O*NET occupations using cosine similarity.
             </p>
           </div>
 
@@ -163,8 +165,8 @@ function Home() {
             <div className="home-step-number">03</div>
             <h3>AI Roadmap Generation</h3>
             <p>
-              Receive your top 5 careers, compatibility breakdowns, critical skills
-              to master, and actionable milestone roadmaps.
+              Receive your top 5 careers with match percentages, AI explanations,
+              skills to improve, and a step-by-step learning roadmap.
             </p>
           </div>
         </div>
@@ -184,7 +186,27 @@ function Home() {
             </div>
             <div>
               <h4>Ranked Career Recommendations</h4>
-              <p>Top matches with compatibility percentages based on empirical models.</p>
+              <p>Top 5 matches with similarity-based compatibility percentages.</p>
+            </div>
+          </div>
+
+          <div className="home-feature-card">
+            <div className="home-feature-icon">
+              <CheckIcon size={18} />
+            </div>
+            <div>
+              <h4>AI Resume Matcher & ATS Analyzer</h4>
+              <p>Upload a PDF resume to extract skills, get an ATS readiness score, and receive improvement tips.</p>
+            </div>
+          </div>
+
+          <div className="home-feature-card">
+            <div className="home-feature-icon">
+              <CheckIcon size={18} />
+            </div>
+            <div>
+              <h4>Explore Careers Directory</h4>
+              <p>Browse and search 1,016 O*NET careers, filter by industry and education, and view detailed profiles.</p>
             </div>
           </div>
 
@@ -194,7 +216,7 @@ function Home() {
             </div>
             <div>
               <h4>Qualitative AI Rationales</h4>
-              <p>Transparent explanations detailing why each profession fits your personality.</p>
+              <p>Transparent explanations detailing why each profession fits your strengths.</p>
             </div>
           </div>
 
@@ -204,7 +226,7 @@ function Home() {
             </div>
             <div>
               <h4>Targeted Skill Gap Analysis</h4>
-              <p>Identifies exact competencies to develop before entering the labor market.</p>
+              <p>Identifies the exact competencies to develop before entering the job market.</p>
             </div>
           </div>
 
@@ -213,7 +235,7 @@ function Home() {
               <CheckIcon size={18} />
             </div>
             <div>
-              <h4>Adaptive Learning Milestones</h4>
+              <h4>Adaptive Learning Roadmaps</h4>
               <p>Step-by-step guidance from foundational courses to specialized certifications.</p>
             </div>
           </div>
@@ -232,12 +254,13 @@ function Home() {
             Choosing a career path is often clouded by outdated advice, family
             pressures, and fragmented information. The AI Career Recommendation
             System was built to democratize high-fidelity vocational guidance
-            using modern machine learning algorithms and LLM reasoning.
+            using machine learning on the O*NET occupational database and LLM reasoning.
           </p>
           <p>
-            By evaluating holistic traits rather than isolated test scores, we
-            provide students with a clear, objective compass for their educational
-            and professional investments.
+            By evaluating holistic traits rather than isolated test scores, and by
+            letting students start from either an assessment or their own resume,
+            we provide a clear, objective compass for their educational and
+            professional investments.
           </p>
         </div>
       </section>
