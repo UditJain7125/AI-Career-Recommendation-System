@@ -29,7 +29,7 @@ function Sidebar() {
   const handleLogout = () => {
     localStorage.removeItem("token");
     sessionStorage.removeItem("recommendationResult");
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
 
   const navItems = [

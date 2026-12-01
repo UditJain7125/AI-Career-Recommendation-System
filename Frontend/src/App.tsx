@@ -11,6 +11,7 @@ import Auth from "./pages/Auth";
 import RecommendationMethod from "./pages/RecommendationMethod";
 import Careers from "./pages/Careers";
 import Resume from "./pages/Resume";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -19,15 +20,15 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Auth />} />
         <Route path="/signup" element={<Auth />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/assessment" element={<Assessment />} />
-        <Route path="/result" element={<Result />} />
-        <Route path="/history" element={<History />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/agent" element={<Agent />} />
-        <Route path="/recommendation-method" element={<RecommendationMethod />} />
-        <Route path="/careers" element={<Careers />} />
-        <Route path="/resume" element={<Resume />} />
+        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/assessment" element={<ProtectedRoute><Assessment /></ProtectedRoute>} />
+        <Route path="/result" element={<ProtectedRoute><Result /></ProtectedRoute>} />
+        <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/agent" element={<ProtectedRoute><Agent /></ProtectedRoute>} />
+        <Route path="/recommendation-method" element={<ProtectedRoute><RecommendationMethod /></ProtectedRoute>} />
+        <Route path="/careers" element={<ProtectedRoute><Careers /></ProtectedRoute>} />
+        <Route path="/resume" element={<ProtectedRoute><Resume /></ProtectedRoute>} />
       </Routes>
     </HashRouter>
   );

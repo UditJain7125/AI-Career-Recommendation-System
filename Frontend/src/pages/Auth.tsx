@@ -109,7 +109,7 @@ function Auth() {
 
       const token = response.data.access_token;
       localStorage.setItem("token", token);
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(
