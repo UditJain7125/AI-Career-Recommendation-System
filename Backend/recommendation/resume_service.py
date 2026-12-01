@@ -4,7 +4,7 @@ import re
 import json
 import numpy as np
 import pandas as pd
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional, Tuple
 from pypdf import PdfReader
 from groq import Groq
 from dotenv import load_dotenv
@@ -12,7 +12,6 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from recommendation.recommenation import (
-    recommend_careers,
     feature_columns,
     scaler,
     X_scaled,
@@ -63,15 +62,15 @@ CATALOG_PATH = os.path.join(
     "career_catalog.json",
 )
 
-_catalog_cache = None
-_tfidf_vectorizer = None
-_tfidf_matrix = None
+_catalog_cache: Optional[List[Dict[str, Any]]] = None
+_tfidf_vectorizer: Optional[TfidfVectorizer] = None
+_tfidf_matrix: Any = None
 
 
-def _get_catalog_and_index():
+def _get_catalog_and_index() -> Tuple[List[Dict[str, Any]], TfidfVectorizer, Any]:
     """Load O*NET career catalog and build a cached TF-IDF index for fast semantic matching."""
     global _catalog_cache, _tfidf_vectorizer, _tfidf_matrix
-    if _catalog_cache is None:
+    if _catalog_cache is None or _tfidf_vectorizer is None or _tfidf_matrix is None:
         if os.path.exists(CATALOG_PATH):
             with open(CATALOG_PATH, "r", encoding="utf-8") as f:
                 raw_catalog = json.load(f)
@@ -80,8 +79,8 @@ def _get_catalog_and_index():
             by_code = {}
 
         # Align catalog entries 1:1 with career_info row order so ML & TF-IDF indices match
-        aligned = []
-        docs = []
+        aligned: List[Dict[str, Any]] = []
+        docs: List[str] = []
         for _, row in career_info.iterrows():
             code = row["occupation_code"]
             cat_item = by_code.get(code, {})
@@ -102,9 +101,11 @@ def _get_catalog_and_index():
             doc = f"{title} {title} {title} {category} {' '.join(skills)} {desc}"
             docs.append(doc)
 
+        vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
+        matrix = vectorizer.fit_transform(docs)
         _catalog_cache = aligned
-        _tfidf_vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
-        _tfidf_matrix = _tfidf_vectorizer.fit_transform(docs)
+        _tfidf_vectorizer = vectorizer
+        _tfidf_matrix = matrix
 
     return _catalog_cache, _tfidf_vectorizer, _tfidf_matrix
 
