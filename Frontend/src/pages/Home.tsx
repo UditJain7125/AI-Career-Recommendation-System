@@ -10,6 +10,7 @@ import {
 
 function Home() {
   const navigate = useNavigate();
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
 
   return (
     <div className="home-page">
@@ -59,19 +60,30 @@ function Home() {
             Contact
           </button>
 
-          <button
-            className="home-login-button"
-            onClick={() => navigate("/login")}
-          >
-            Sign In
-          </button>
+          {isLoggedIn ? (
+            <button
+              className="home-signup-button"
+              onClick={() => navigate("/dashboard")}
+            >
+              Go to Dashboard
+            </button>
+          ) : (
+            <>
+              <button
+                className="home-login-button"
+                onClick={() => navigate("/login")}
+              >
+                Sign In
+              </button>
 
-          <button
-            className="home-signup-button"
-            onClick={() => navigate("/signup")}
-          >
-            Get Started
-          </button>
+              <button
+                className="home-signup-button"
+                onClick={() => navigate("/signup")}
+              >
+                Get Started
+              </button>
+            </>
+          )}
         </div>
       </nav>
 
@@ -96,20 +108,32 @@ function Home() {
           </p>
 
           <div className="home-hero-buttons">
-            <button
-              className="home-primary-button"
-              onClick={() => navigate("/signup")}
-            >
-              <span>Start Free Assessment</span>
-              <ArrowRightIcon size={16} />
-            </button>
+            {isLoggedIn ? (
+              <button
+                className="home-primary-button"
+                onClick={() => navigate("/dashboard")}
+              >
+                <span>Go to Dashboard</span>
+                <ArrowRightIcon size={16} />
+              </button>
+            ) : (
+              <>
+                <button
+                  className="home-primary-button"
+                  onClick={() => navigate("/signup")}
+                >
+                  <span>Start Free Assessment</span>
+                  <ArrowRightIcon size={16} />
+                </button>
 
-            <button
-              className="home-secondary-button"
-              onClick={() => navigate("/login")}
-            >
-              Existing Member Log In
-            </button>
+                <button
+                  className="home-secondary-button"
+                  onClick={() => navigate("/login")}
+                >
+                  Existing Member Log In
+                </button>
+              </>
+            )}
           </div>
 
           <div className="home-hero-stats">
