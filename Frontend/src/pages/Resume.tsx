@@ -88,6 +88,12 @@ function Resume() {
     setUploading(true);
     setError("");
 
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
 
@@ -98,6 +104,7 @@ function Resume() {
         {
           headers: {
             "Content-Type": "multipart/form-data",
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -105,6 +112,11 @@ function Resume() {
       setResult(response.data);
     } catch (err: any) {
       console.error("Resume analysis error:", err);
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        navigate("/login");
+        return;
+      }
       if (err.response?.data?.detail) {
         setError(err.response.data.detail);
       } else {

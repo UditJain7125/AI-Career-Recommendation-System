@@ -44,17 +44,34 @@ interface AssessmentHistory {
   recommendations: Recommendation[];
 }
 
+interface ResumeHistoryItem {
+  id: number;
+  filename?: string;
+  candidate_name?: string;
+  summary?: string;
+  ats_score?: number;
+  skills_detected: string[];
+  education?: string;
+  experience_level?: string;
+  improvement_tips: string[];
+  recommendations: Recommendation[];
+  created_at?: string;
+}
+
 interface HistoryResponse {
   user_id: number;
   total_assessments: number;
   total_recommendations: number;
   history: AssessmentHistory[];
+  resume_history?: ResumeHistoryItem[];
 }
 
 function History() {
   const navigate = useNavigate();
 
   const [history, setHistory] = useState<AssessmentHistory[]>([]);
+  const [resumeHistory, setResumeHistory] = useState<ResumeHistoryItem[]>([]);
+  const [activeTab, setActiveTab] = useState<"assessments" | "resumes">("assessments");
   const [totalAssessments, setTotalAssessments] = useState(0);
   const [totalRecommendations, setTotalRecommendations] = useState(0);
 
@@ -96,6 +113,7 @@ function History() {
         const data: HistoryResponse = await response.json();
 
         setHistory(Array.isArray(data.history) ? data.history : []);
+        setResumeHistory(Array.isArray(data.resume_history) ? data.resume_history : []);
         setTotalAssessments(Number(data.total_assessments) || 0);
         setTotalRecommendations(Number(data.total_recommendations) || 0);
       } catch (err) {
@@ -215,8 +233,107 @@ function History() {
             </section>
           )}
 
+          {/* TAB SWITCHER */}
+          {!error && (
+            <div style={{ display: "flex", gap: "10px", marginBottom: "22px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className={activeTab === "assessments" ? "dashboard-primary-button" : "dashboard-secondary-button"}
+                onClick={() => setActiveTab("assessments")}
+              >
+                <span>Assessments ({totalAssessments})</span>
+              </button>
+              <button
+                type="button"
+                className={activeTab === "resumes" ? "dashboard-primary-button" : "dashboard-secondary-button"}
+                onClick={() => setActiveTab("resumes")}
+              >
+                <span>Resume Analyses ({resumeHistory.length})</span>
+              </button>
+            </div>
+          )}
+
+          {/* RESUME HISTORY TAB */}
+          {!error && activeTab === "resumes" && (
+            resumeHistory.length === 0 ? (
+              <section className="history-empty">
+                <div className="empty-icon-circle">
+                  <BookOpenIcon size={32} />
+                </div>
+                <h2>No resume analyses saved yet</h2>
+                <p>
+                  Upload your PDF resume to get an ATS readiness score and save your top career matches here.
+                </p>
+                <button
+                  type="button"
+                  className="dashboard-primary-button"
+                  onClick={() => navigate("/resume")}
+                >
+                  <span>Analyze Resume</span>
+                  <ArrowRightIcon size={16} />
+                </button>
+              </section>
+            ) : (
+              <div className="history-list">
+                {resumeHistory.map((item, idx) => (
+                  <section className="history-assessment-card" key={item.id}>
+                    <div className="history-assessment-header">
+                      <div>
+                        <span className="panel-kicker">RESUME ANALYSIS</span>
+                        <h2 className="history-assessment-number">
+                          {item.filename || `Resume Upload ${idx + 1}`}
+                        </h2>
+                        <p>
+                          {item.candidate_name || "Candidate"}
+                          {item.created_at ? ` • ${new Date(item.created_at).toLocaleDateString()}` : ""}
+                        </p>
+                      </div>
+                      <span className="history-rank-badge gold-rank">
+                        ATS {item.ats_score ?? 0}/100
+                      </span>
+                    </div>
+
+                    {item.summary && (
+                      <p style={{ marginBottom: "14px", color: "var(--ink-600)" }}>{item.summary}</p>
+                    )}
+
+                    {item.skills_detected.length > 0 && (
+                      <div className="skills-tags-wrap" style={{ marginBottom: "16px" }}>
+                        {item.skills_detected.map((skill, sIdx) => (
+                          <span key={sIdx} className="detected-skill-tag">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="history-career-list">
+                      {item.recommendations.map((rec, rIdx) => (
+                        <div className="history-career-card" key={rec.occupation_code}>
+                          <div className="history-career-header">
+                            <div className="history-career-title">
+                              <span className={`history-rank-badge ${rIdx === 0 ? "gold-rank" : ""}`}>
+                                Rank {rIdx + 1}
+                              </span>
+                              <h3>{rec.career}</h3>
+                            </div>
+                            <div className="history-score-badge">
+                              <strong>{(rec.similarity_score * 100).toFixed(0)}%</strong>
+                              <span>Match</span>
+                            </div>
+                          </div>
+                          <p className="history-career-description">{rec.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )
+          )}
+
           {/* EMPTY */}
-          {!error && history.length === 0 && (
+          {!error && activeTab === "assessments" && history.length === 0 && (
             <section className="history-empty">
               <div className="empty-icon-circle">
                 <HistoryIcon size={32} />
@@ -238,7 +355,7 @@ function History() {
           )}
 
           {/* HISTORY LIST */}
-          {!error && history.length > 0 && (
+          {!error && activeTab === "assessments" && history.length > 0 && (
             <div className="history-list">
               {history.map((assessment, index) => {
                 const displayNumber = index + 1;

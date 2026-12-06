@@ -44,3 +44,20 @@ class Recommendation(Base):
     similarity_score = Column(Float)
     description = Column(Text)
     ai_explanation = Column(Text,nullable=True)
+
+
+class ResumeAnalysis(Base):
+    __tablename__ = "resume_analyses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    filename = Column(String(255), nullable=True)
+    candidate_name = Column(String(150), nullable=True)
+    summary = Column(Text, nullable=True)
+    ats_score = Column(Integer, nullable=True)
+    skills_detected = Column(Text, nullable=True)
+    education = Column(String(255), nullable=True)
+    experience_level = Column(String(100), nullable=True)
+    improvement_tips = Column(Text, nullable=True)
+    recommendations = Column(Text, nullable=False)
+    created_at = Column(String(50), nullable=True)

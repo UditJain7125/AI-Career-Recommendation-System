@@ -2,6 +2,7 @@ import json
 import bcrypt
 import os
 import shutil
+from datetime import datetime, timezone
 from typing import cast
 
 from fastapi import (
@@ -39,6 +40,7 @@ from models import (
     User,
     Assessment,
     Recommendation,
+    ResumeAnalysis,
     Base
 )
 
@@ -454,12 +456,48 @@ def get_history(
 
         })
 
+    resume_rows = db.query(ResumeAnalysis).filter(
+        ResumeAnalysis.user_id == user_id
+    ).order_by(
+        ResumeAnalysis.id.desc()
+    ).all()
+
+    resume_history = []
+    for r in resume_rows:
+        try:
+            skills_list = json.loads(cast(str, r.skills_detected) or "[]")
+        except json.JSONDecodeError:
+            skills_list = []
+        try:
+            tips_list = json.loads(cast(str, r.improvement_tips) or "[]")
+        except json.JSONDecodeError:
+            tips_list = []
+        try:
+            recs_list = json.loads(cast(str, r.recommendations) or "[]")
+        except json.JSONDecodeError:
+            recs_list = []
+
+        resume_history.append({
+            "id": r.id,
+            "filename": r.filename,
+            "candidate_name": r.candidate_name,
+            "summary": r.summary,
+            "ats_score": r.ats_score,
+            "skills_detected": skills_list,
+            "education": r.education,
+            "experience_level": r.experience_level,
+            "improvement_tips": tips_list,
+            "recommendations": recs_list,
+            "created_at": r.created_at,
+        })
+
     return {
 
         "user_id": user_id,
         "total_assessments": len(history_response),
         "total_recommendations": len(history),
-        "history": history_response
+        "history": history_response,
+        "resume_history": resume_history
 }
 
 # =========================================
@@ -819,7 +857,9 @@ def get_career_detail(occupation_code: str):
 
 @app.post("/resume/recommend")
 async def recommend_from_resume(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user_id)
 ):
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
@@ -838,6 +878,25 @@ async def recommend_from_resume(
             )
 
         result = process_resume_and_recommend(pdf_bytes, top_n=5)
+
+        saved_resume = ResumeAnalysis(
+            user_id=user_id,
+            filename=file.filename,
+            candidate_name=result.get("candidate_name"),
+            summary=result.get("summary"),
+            ats_score=result.get("ats_score"),
+            skills_detected=json.dumps(result.get("skills_detected", [])),
+            education=result.get("education"),
+            experience_level=result.get("experience_level"),
+            improvement_tips=json.dumps(result.get("improvement_tips", [])),
+            recommendations=json.dumps(result.get("recommendations", [])),
+            created_at=datetime.now(timezone.utc).isoformat()
+        )
+        db.add(saved_resume)
+        db.commit()
+        db.refresh(saved_resume)
+
+        result["resume_analysis_id"] = saved_resume.id
         return result
 
     except ValueError as ve:
